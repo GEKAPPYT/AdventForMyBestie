@@ -23,14 +23,14 @@
 }
 
 *,*::before,*::after{ box-sizing:border-box; }
-html{ -webkit-text-size-adjust:100%; }
+html{ -webkit-text-size-adjust:100%; overflow-x:clip; }
 html,body{ margin:0; padding:0; }
 
 body{
   background:var(--night);
   color:var(--cream);
   font-family:var(--sans);
-  overflow-x:hidden;
+  overflow-x:clip;
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
 }
@@ -792,6 +792,138 @@ h1 em{
 }
 
 /* ============================================================
+   ЗАСТАВКА + АНИМАЦИЯ 1 ДЕКАБРЯ (Санта роняет подарки)
+   ============================================================ */
+
+/* пока подарки не «прилетели» — их не видно и они не нажимаются */
+.gifts.is-hiding{ visibility:hidden; }
+.gifts.is-hiding .gift{ pointer-events:none; }
+/* подарок виден сразу, как только приземлился, — слой остаётся скрытым для остальных */
+.gifts.is-hiding .gift.is-landed{ visibility:visible; }
+.gift.is-landed .g-card{ transform-origin:50% 100%; animation:cardThud .6s ease-out backwards; }
+@keyframes cardThud{
+  0%{ transform:translateY(-16%) scale(1.1,.9); filter:brightness(2.2) drop-shadow(0 0 16px rgba(255,226,150,.9)); }
+  30%{ transform:translateY(0) scale(1.12,.86); }
+  62%{ transform:translateY(-5%) scale(.97,1.04); }
+  100%{ transform:none; }
+}
+.sledge-art{ display:block; width:100%; height:auto; }
+.snow-puff{ position:absolute; width:7px; height:7px; margin:-3px 0 0 -3px; border-radius:50%; background:#e6f0ff; pointer-events:none; opacity:0; }
+
+/* момент, когда подарок долетел — короткая вспышка на его месте */
+@keyframes giftLand{
+  0%{ filter:brightness(2.2) drop-shadow(0 0 18px rgba(255,226,150,.9)); }
+  100%{ filter:none; }
+}
+
+/* сцена, на которой летит Санта */
+.sleigh{
+  position:absolute;
+  inset:0;
+  z-index:700;
+  overflow:hidden;
+  pointer-events:none;
+}
+.sleigh.is-on{ display:block; }
+.sledge{
+  position:absolute;
+  left:0; top:0;
+  width:clamp(210px, 25vw, 340px);
+  aspect-ratio:2 / 1;
+  transform:translate(-50%,-50%) translate3d(-34vw, -34vh, 0);
+  animation:sleighRide 5.8s cubic-bezier(.42,0,.58,1) forwards;
+  filter:drop-shadow(0 18px 26px rgba(0,0,0,.5));
+  will-change:transform;
+}
+.sledge svg{ display:block; width:100%; height:100%; overflow:visible; }
+.deer-run{ animation:deerRun .5s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:50% 60%; }
+/* шагнём ногами, а не прыгаем всем оленем */
+.deer-leg{ animation:deerLeg .5s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:50% 4%; }
+.deer-leg.b{ animation-delay:-.25s; }
+@keyframes deerLeg{
+  from{ transform:rotate(-9deg); }
+  to{ transform:rotate(9deg); }
+}
+@keyframes deerRun{
+  from{ transform:translateY(-1%) rotate(-.8deg); }
+  to{ transform:translateY(1%) rotate(.8deg); }
+}
+@keyframes deerRun{
+  from{ transform:translateY(-2%) rotate(-1.6deg); }
+  to{ transform:translateY(2%) rotate(1.6deg); }
+}
+@keyframes sleighRide{
+  0%{ transform:translate(-50%,-50%) translate3d(-34vw, -34vh, 0) rotate(-13deg); opacity:0; }
+  8%{ opacity:1; }
+  44%{ transform:translate(-50%,-50%) translate3d(-8vw, -28vh, 0) rotate(-6deg); }
+  56%{ transform:translate(-50%,-50%) translate3d(8vw, -30vh, 0) rotate(-8deg); }
+  92%{ opacity:1; }
+  100%{ transform:translate(-50%,-50%) translate3d(40vw, -22vh, 0) rotate(13deg); opacity:0; }
+}
+
+.sack{
+  position:absolute;
+  left:50%; top:50%;
+  width:clamp(40px, 4.6vw, 60px);
+  aspect-ratio:1;
+  margin:calc(clamp(40px, 4.6vw, 60px) / -2) 0 0 calc(clamp(40px, 4.6vw, 60px) / -2);
+  transform-origin:0 0;
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));
+  opacity:0;
+  transition:opacity .45s ease;
+}
+.sack.is-ready{ opacity:1; }
+.sack span{
+  display:block;
+  width:100%;
+  height:100%;
+  transform:scale(.35);
+  transition:transform .5s cubic-bezier(.3,1.6,.5,1);
+}
+.sack.is-ready span{ transform:scale(1); }
+.sack.is-out span{ transform:scale(.1); opacity:.4; transition:transform .45s ease-in, opacity .45s ease-in; }
+
+.drop{
+  position:absolute;
+  width:var(--sz, 26px);
+  height:calc(var(--sz, 26px) * 1.05);
+  margin:calc(var(--sz, 26px) / -2) 0 0 calc(var(--sz, 26px) / -2);
+  pointer-events:none;
+  filter:drop-shadow(0 10px 12px rgba(0,0,0,.45));
+  will-change:transform;
+}
+.drop.is-gone{ opacity:0; transition:opacity .55s ease; }
+.drop-burst{
+  position:absolute;
+  width:var(--sz, 26px);
+  height:calc(var(--sz, 26px) * 1.05);
+  margin:calc(var(--sz, 26px) / -1) 0 0 calc(var(--sz, 26px) / -1);
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,246,214,.95) 0%, rgba(255,214,120,.5) 40%, transparent 70%);
+  animation:dropBurst .75s ease-out forwards;
+  pointer-events:none;
+}
+@keyframes dropBurst{
+  from{ transform:scale(.4); opacity:1; }
+  to{ transform:scale(4.2); opacity:0; }
+}
+
+/* финальный зов «глянь ниже» — только на телефоне, где лента под сценой */
+.scroll-cue.finale{
+  opacity:0;
+  animation:cueFinale 2.4s 1s ease-in-out infinite;
+}
+@keyframes cueFinale{
+  0%{ opacity:0; transform:translateX(-50%) translateY(-6px); }
+  50%{ opacity:1; transform:translateX(-50%) translateY(0); }
+  100%{ opacity:0; transform:translateX(-50%) translateY(6px); }
+}
+
+@media (max-width: 860px){
+  .sledge{ width:clamp(200px, 62vw, 300px); }
+}
+
+/* ============================================================
    МОДАЛКА
    ============================================================ */
 .modal{
@@ -886,13 +1018,25 @@ h1 em{
   color:var(--cream);
 }
 
+/* основной текст подарка — тот же «дневниковый» шрифт, что в дне 1 */
 .m-text{
   margin:0 0 14px;
-  font-size:clamp(15px, 1.5vw, 16.5px);
-  line-height:1.62;
-  color:#d6e0ef;
+  font-family:var(--serif);
+  font-size:clamp(17px, 2vw, 20px);
+  line-height:1.5;
+  color:var(--cream);
 }
 .m-text:last-child{ margin-bottom:0; }
+.m-sign{
+  margin:22px 0 0;
+  text-align:right;
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:14px;
+  letter-spacing:.04em;
+  color:var(--gold);
+  opacity:.85;
+}
 
 .m-q{
   margin:0 0 20px;
@@ -966,10 +1110,11 @@ h1 em{
 .m-figure.is-missing img{ display:none; }
 
 .m-caption{
-  margin:10px 0 0;
-  font-size:12.5px;
+  margin:24px 0 0;
+  font-family:var(--serif);
+  font-size:clamp(17px, 2vw, 20px);
   line-height:1.5;
-  color:#8fa1ba;
+  color:var(--cream);
 }
 
 .m-foot{
@@ -1010,6 +1155,7 @@ h1 em{
   transition:opacity .3s ease, transform .3s cubic-bezier(.2,.8,.2,1);
 }
 .toast.is-shown{ opacity:1; transform:translate(-50%,0); }
+.toast.toast-long{ border-radius:18px; padding:16px 24px; font-size:15px; max-width:min(92vw, 360px); }
 
 /* ============================================================
    АДАПТИВ
@@ -1151,6 +1297,73 @@ h1 em{
   .layer{ transform:none !important; }
   .tree svg{ animation:none; }
 }
+/* ==========================================================
+   ПЯТНАШКИ (4×4, картинка режется на 16 кусков)
+   ========================================================== */
+.puzzle-wrap{ max-width:300px; margin:12px auto; text-align:center; }
+.puzzle-board{ position:relative; }
+.puzzle-grid{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:4px;
+  touch-action:manipulation;
+}
+.puzzle-cell{ aspect-ratio:1; border-radius:6px; }
+.puzzle-tile{
+  position:relative;
+  display:block;
+  width:100%;
+  aspect-ratio:1;
+  padding:0;
+  border:0;
+  border-radius:6px;
+  cursor:pointer;
+  background-color:#142b4e;
+  background-image:var(--puzzle-img);
+  background-size:400% 400%;
+  background-repeat:no-repeat;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);
+  transition:transform .15s ease;
+}
+.puzzle-tile:hover{ transform:scale(1.04); }
+.puzzle-tile .num{
+  display:none;
+  position:absolute; inset:0;
+  align-items:center; justify-content:center;
+  font:700 22px var(--serif);
+  color:var(--gold);
+}
+/* если фото нет — плитки с цифрами, играть всё равно можно */
+.puzzle-grid.no-img .puzzle-tile{ background-image:linear-gradient(135deg,#24415f,#142b4e); }
+.puzzle-grid.no-img .puzzle-tile .num{ display:flex; }
+.puzzle-grid.solved .puzzle-tile{ cursor:default; transform:none; box-shadow:none; border-radius:0; }
+.puzzle-grid.solved{ gap:0; }
+.puzzle-preview{
+  position:absolute; inset:0;
+  border-radius:6px;
+  background-image:var(--puzzle-img);
+  background-size:cover;
+  background-position:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease;
+}
+.puzzle-preview.on{ opacity:1; }
+.puzzle-actions{ margin-top:8px; }
+.puzzle-btn{
+  display:inline-block;
+  margin:4px;
+  padding:7px 14px;
+  font-family:var(--serif);
+  font-size:15px;
+  background:rgba(0,0,0,.6);
+  color:#fff;
+  border:1px solid var(--line);
+  border-radius:6px;
+  cursor:pointer;
+  position:relative;
+}
+.puzzle-status{ min-height:1.4em; margin:6px 0 0; color:var(--gold); font-family:var(--serif); font-size:15px; }
 </style>
 </head>
 <body>
@@ -1220,6 +1433,10 @@ h1 em{
   <div class="gifts" id="gifts"></div>
 
   <p class="hint" id="hint">нажми на подарок — внутри сюрприз</p>
+
+  <div class="sleigh" id="sleigh" aria-hidden="true">
+    <div class="sledge" id="sledge"></div>
+  </div>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
@@ -1252,16 +1469,51 @@ h1 em{
   /* ==========================================================
      КОНТЕНТ. РЕДАКТИРУЙ ЗДЕСЬ.
      type: "text"   -> { title, text }
+     type: "card"   -> { title, text, greeting?, embed?, sign? }
      type: "riddle" -> { title, q, a }
      type: "image"  -> { title, img, caption }
      Картинки лежат в папке photos/ рядом с файлом.
      ========================================================== */
 var CONTENT = [
-  { type: "text", title: "Поздравляю с началом зимы!", text: "Поздравляю с началом зимы! Зима - на удивление очень красивая пора года, жаль всей красоты ты не видишь, но всему свое время.\n\nНе повод грустить, ведь впереди тебя ждет только хорошее. Как минимум весь этот месяц)\n\nЭтот день - разогрев, так что тут ничего нет. Пхахахаха" },
-  { type: "image", title: "Красивая девочка", img: "photos/Милашка.jpg", caption: "Хорошие новости. Была обнаружена очень красивая девочка. Отличительные приметы - очень пухленькие щечки, каре-зелёные глаза, и миленькое личико. Дайте контакт пожалуйста! (Не мне, другу надо)" },
-  { type: "text", title: "Четверг", text: "Четверг. Максимально отвратительный день, но кое кто может его улучшить. Правда, даже не догадываюсь кто, так что придется гнить дальше." },
-  { type: "text", title: "Пятница", text: "Пятница, выходной, завидую.\nФакт дня: ты до сих пор не знаешь, что тебя ждет 14-го числа. И это меня безумно радует" },
-  { type: "text", title: "Суббота", text: "А вот и субботка. 5 день зимы. Ты в сентябре если не ошибаешься спрашивала, есть ли у меня музыка, которая ассоциируется с тобой. Да, есть, можешь послушать если интересно.\n\n<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/track/5ja4ztERuWjAfWFIP6yPX1?utm_source=generator&theme=0&si=fe0a48d87be140a2\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>" }
+  // День 1 – приветствие, разогрев
+  { type: "card", title: "С началом зимы!", greeting: true, text: "Зима — на удивление очень красивая пора года. Жаль, всей красоты ты не видишь, но всему своё время.\n\nНе повод грустить: впереди тебя ждёт только хорошее. Как минимум — весь этот месяц)\n\nЭтот день — разогрев, так что тут ничего нет. Пхахахаха", sign: "— твой календарь" },
+  // День 2 – красивое фото
+  { type: "image", title: "Найдено: очень красивая девочка", img: "photos/Милашка.jpg", caption: "Хорошие новости. Была обнаружена очень красивая девочка. Отличительные приметы — очень пухленькие щёчки, каре-зелёные глаза и миленькое личико. Дайте контакт, пожалуйста! (Не мне, другу надо)" },
+  // День 3 – четверг
+  { type: "card", title: "День 3", text: "Четверг. Максимально отвратительный день, но кое-кто может его улучшить. Правда, даже не догадываюсь кто, так что придётся гнить дальше." },
+  // День 4 – пятница
+  { type: "card", title: "День 4", text: "Пятница, выходной, завидую.\n\nФакт дня: ты до сих пор не знаешь, что тебя ждёт 14-го числа. И это меня безумно радует)" },
+  // День 5 – суббота с музыкой
+  { type: "card", title: "День 5", text: "А вот и субботка. 5-й день зимы.\n\nТы в сентябре, если не ошибаюсь, спрашивала, есть ли у меня музыка, которая ассоциируется с тобой. Да, есть.", embed: '<iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/track/6DbHWXnZgWrpiRtXkzS3x4?utm_source=generator&theme=0&si=5b751e51e528492f" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>' },
+  // День 6 – воскресенье, подарок «всё что захочешь»
+  { type: "card", title: "Воскресенье. Каникулы", text: "Что ж, воскресенье. Хотелось бы выебнуться, мол, у тебя сегодня учёба — а вот нет. У тебя каникулы, аж целая неделя! Пхахахахах.\n\nНемного отойду от сути. Я смог определиться, чем же мне блять ваще заполнять тебе этот календарь (потому что, когда мне пришла идея его делать и до сегодняшнего дня, я не знал чем его заполнять (11.11.26)). И это тебе понравится.\n\nА сегодняшний день — это один большой подарок тебе. А если поточнее — я делаю всё, что ты захочешь. Развлекайся)" },
+  // День 7 – интерактивные пятнашки
+  { type: "html", title: "Пятнашки 4×4", html: '<div class="puzzle-wrap"><div class="puzzle-board"><div id="puzzle" class="puzzle-grid"></div><div id="puzzlePreview" class="puzzle-preview"></div></div><div class="puzzle-actions"><button id="shuffleBtn" class="puzzle-btn" type="button">Перемешать</button><button id="hintBtn" class="puzzle-btn" type="button">Подсказка</button></div><p id="puzzleStatus" class="puzzle-status"></p></div>' },
+  // Дни 8‑31 – заполнительные тексты
+  { type: "text", title: "День 8", text: "Содержимое дня 8." },
+  { type: "text", title: "День 9", text: "Содержимое дня 9." },
+  { type: "text", title: "День 10", text: "Содержимое дня 10." },
+  { type: "text", title: "День 11", text: "Содержимое дня 11." },
+  { type: "text", title: "День 12", text: "Содержимое дня 12." },
+  { type: "text", title: "День 13", text: "Содержимое дня 13." },
+  { type: "text", title: "День 14", text: "Содержимое дня 14." },
+  { type: "text", title: "День 15", text: "Содержимое дня 15." },
+  { type: "text", title: "День 16", text: "Содержимое дня 16." },
+  { type: "text", title: "День 17", text: "Содержимое дня 17." },
+  { type: "text", title: "День 18", text: "Содержимое дня 18." },
+  { type: "text", title: "День 19", text: "Содержимое дня 19." },
+  { type: "text", title: "День 20", text: "Содержимое дня 20." },
+  { type: "text", title: "День 21", text: "Содержимое дня 21." },
+  { type: "text", title: "День 22", text: "Содержимое дня 22." },
+  { type: "text", title: "День 23", text: "Содержимое дня 23." },
+  { type: "text", title: "День 24", text: "Содержимое дня 24." },
+  { type: "text", title: "День 25", text: "Содержимое дня 25." },
+  { type: "text", title: "День 26", text: "Содержимое дня 26." },
+  { type: "text", title: "День 27", text: "Содержимое дня 27." },
+  { type: "text", title: "День 28", text: "Содержимое дня 28." },
+  { type: "text", title: "День 29", text: "Содержимое дня 29." },
+  { type: "text", title: "День 30", text: "Содержимое дня 30." },
+  { type: "text", title: "День 31", text: "Содержимое дня 31." }
 ];
 
 
@@ -1310,12 +1562,16 @@ var CONTENT = [
   var soundOn = readStore(KEY_SOUND) !== "off";
   var testMode = /(^|[#&?])test\b/i.test(window.location.hash);
 
-  /* РАЗБЛОКИРОВКА. Сейчас все подарки открыты.
-     В декабре поставь false — и они снова будут открываться по датам. */
+  /* РАЗБЛОКИРОВКА. false — боевой режим: подарки открываются по датам.
+     true — открыты все сразу (только чтобы проверить содержимое). */
   var UNLOCK_ALL = false;
 
   var stage = $("#stage");
+  var sceneEl = $(".scene");
   var giftsLayer = $("#gifts");
+  var sleighEl = $("#sleigh");
+  var sledgeEl = $("#sledge");
+  var scrollCueEl = $(".scroll-cue");
   var countdownEl = $("#countdown");
   var barEl = $("#bar");
   var plabelEl = $("#plabel");
@@ -1342,6 +1598,10 @@ var CONTENT = [
     var n = new Date();
     if (n.getFullYear() !== YEAR || n.getMonth() !== MONTH) return 0;
     return n.getDate();
+  }
+  function startTime() { return new Date(YEAR, MONTH, 1, 0, 0, 0, 0).getTime(); }
+  function daysUntilStart() {
+    return Math.max(0, Math.ceil((startTime() - Date.now()) / 86400000));
   }
 
   /* ==========================================================
@@ -1734,6 +1994,9 @@ var CONTENT = [
       el.className = "gift" + (g.shape ? " shape-" + g.shape : "");
       el.dataset.day = day;
       el.dataset.row = g.row;
+      el.dataset.x = g.x.toFixed(2);
+      el.dataset.y = g.y.toFixed(2);
+      el.dataset.w = g.w.toFixed(1);
       el.style.cssText =
         "--x:" + g.x.toFixed(2) +
         ";--y:" + g.y.toFixed(2) +
@@ -1863,12 +2126,13 @@ var CONTENT = [
      ТОСТ
      ========================================================== */
   var toastTimer = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     if (!toastEl) return;
     toastEl.textContent = msg;
+    toastEl.classList.toggle("toast-long", !!ms);
     toastEl.classList.add("is-shown");
     if (toastTimer) window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () { toastEl.classList.remove("is-shown"); }, 2800);
+    toastTimer = window.setTimeout(function () { toastEl.classList.remove("is-shown"); }, ms || 2800);
   }
 
   /* ==========================================================
@@ -1908,7 +2172,17 @@ var CONTENT = [
         + "<code>" + item.img + "</code>"
         + "<span>положи картинку рядом с файлом календаря</span></div>"
         + "</figure>"
-        + '<p class="m-caption">' + item.caption + "</p>";
+        + (item.caption ? '<p class="m-caption">' + item.caption + "</p>" : "");
+    }
+    if (item.type === "html") {
+      return item.html;
+    }
+    if (item.type === "card") {
+      return item.text.split("\n").filter(Boolean).map(function (line) {
+        return '<p class="m-text' + (item.greeting ? " m-greeting" : "") + '">' + line + "</p>";
+      }).join("")
+        + (item.embed || "")
+        + (item.sign ? '<p class="m-sign">' + item.sign + "</p>" : "");
     }
     return item.text.split("\n").filter(Boolean).map(function (line) {
       return '<p class="m-text">' + line + "</p>";
@@ -1923,6 +2197,10 @@ var CONTENT = [
     modalDay.textContent = "день " + day + " · " + day + " декабря";
     modalTitle.textContent = item.title;
     modalBody.innerHTML = bodyHTML(day, item);
+    // Инициализация интерактивных HTML‑подарков (например, мини‑игра)
+    if (item.type === "html" && day === 7) {
+      initPuzzle();
+    }
     modalFoot.textContent = "подарок " + pad(day) + " / " + TOTAL;
 
     modal.classList.add("is-open");
@@ -2084,13 +2362,524 @@ var CONTENT = [
     tick();
   });
 
-  if (UNLOCK_ALL) {
-    var tagEl = document.getElementById("tagline");
-    if (tagEl) tagEl.textContent = "Тридцать один подарок в заснеженном лесу. Все подарки открыты — выбирай любой.";
+  // Инициализация мини‑игры «Пятнашки»
+  function initPuzzle() {
+    const grid = $('#puzzle');
+    if (!grid) return;
+    const preview = $('#puzzlePreview');
+    const statusEl = $('#puzzleStatus');
+
+    const SIZE = 4;
+    const N = SIZE * SIZE;
+    const IMG = 'photos/day7.png';
+    const WIN_MSG = 'Это и есть твой подарок. Зайди в игру. Увидимся завтра.';
+
+    let order = [];       // order[клетка] = номер куска (1..15) или null для пустой
+    let solved = false;
+    let moves = 0;
+    let peekTimer = null;
+
+    grid.style.setProperty('--puzzle-img', 'url("' + IMG + '")');
+    if (preview) preview.style.setProperty('--puzzle-img', 'url("' + IMG + '")');
+
+    // нет картинки — играем с цифрами
+    const probe = new Image();
+    probe.onerror = function () { grid.classList.add('no-img'); };
+    probe.src = IMG;
+
+    function neighbors(e) {
+      const r = Math.floor(e / SIZE), c = e % SIZE, out = [];
+      if (r > 0) out.push(e - SIZE);
+      if (r < SIZE - 1) out.push(e + SIZE);
+      if (c > 0) out.push(e - 1);
+      if (c < SIZE - 1) out.push(e + 1);
+      return out;
+    }
+
+    function isSolved() {
+      for (let i = 0; i < N - 1; i++) if (order[i] !== i + 1) return false;
+      return true;
+    }
+
+    function plural(n) {
+      const m10 = n % 10, m100 = n % 100;
+      if (m10 === 1 && m100 !== 11) return 'ход';
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'хода';
+      return 'ходов';
+    }
+
+    function setStatus() {
+      if (!statusEl) return;
+      statusEl.textContent = solved
+        ? WIN_MSG
+        : (moves ? 'Ходов: ' + moves : 'Двигай плитки, чтобы собрать картинку');
+    }
+
+    function render() {
+      const frag = document.createDocumentFragment();
+      order.forEach(function (num, idx) {
+        if (num === null) {
+          const gap = document.createElement('div');
+          gap.className = 'puzzle-cell';
+          frag.appendChild(gap);
+          return;
+        }
+        const row = Math.floor((num - 1) / SIZE);
+        const col = (num - 1) % SIZE;
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'puzzle-tile';
+        tile.dataset.idx = idx;
+        tile.disabled = solved;
+        tile.setAttribute('aria-label', 'Плитка ' + num);
+        tile.style.backgroundPosition =
+          (col * 100 / (SIZE - 1)) + '% ' + (row * 100 / (SIZE - 1)) + '%';
+        const label = document.createElement('span');
+        label.className = 'num';
+        label.textContent = num;
+        tile.appendChild(label);
+        frag.appendChild(tile);
+      });
+      grid.replaceChildren(frag);
+      grid.classList.toggle('solved', solved);
+      setStatus();
+    }
+
+    function move(idx) {
+      if (solved) return;
+      const empty = order.indexOf(null);
+      if (neighbors(empty).indexOf(idx) === -1) return;
+      order[empty] = order[idx];
+      order[idx] = null;
+      moves++;
+      if (isSolved()) { finish(); return; }
+      render();
+    }
+
+    function finish() {
+      solved = true;
+      order = [];
+      for (let i = 1; i <= N; i++) order.push(i);   // все куски на местах
+      render();
+      toast(WIN_MSG, 12000);
+    }
+
+    // Перемешиваем случайными допустимыми ходами из собранного состояния:
+    // такая раскладка всегда решаема.
+    function reset() {
+      order = [];
+      for (let i = 1; i < N; i++) order.push(i);
+      order.push(null);
+      let empty = N - 1, prev = -1;
+      for (let k = 0; k < 250; k++) {
+        const opts = neighbors(empty).filter(function (x) { return x !== prev; });
+        const t = opts[Math.floor(Math.random() * opts.length)];
+        order[empty] = order[t];
+        order[t] = null;
+        prev = empty;
+        empty = t;
+      }
+      if (isSolved()) { reset(); return; }
+      solved = false;
+      moves = 0;
+      render();
+    }
+
+    // Подсказка: на пару секунд показывает целую картинку
+    function peek() {
+      if (grid.classList.contains('no-img')) { toast('Фото для этой игры пока нет'); return; }
+      if (!preview) return;
+      preview.classList.add('on');
+      window.clearTimeout(peekTimer);
+      peekTimer = window.setTimeout(function () { preview.classList.remove('on'); }, 2500);
+    }
+
+    grid.addEventListener('click', function (e) {
+      const tile = e.target.closest('.puzzle-tile');
+      if (tile) move(parseInt(tile.dataset.idx, 10));
+    });
+
+    const shuffleBtn = $('#shuffleBtn');
+    shuffleBtn && shuffleBtn.addEventListener('click', reset);
+    const hintBtn = $('#hintBtn');
+    hintBtn && hintBtn.addEventListener('click', peek);
+
+    // Только в тестовом режиме (#test): кнопка пропуска мини-игры
+    if (testMode) {
+      const actions = $('.puzzle-actions');
+      if (actions) {
+        const skipBtn = document.createElement('button');
+        skipBtn.type = 'button';
+        skipBtn.className = 'puzzle-btn';
+        skipBtn.textContent = 'Пропустить (тест)';
+        skipBtn.addEventListener('click', function () { if (!solved) finish(); });
+        actions.appendChild(skipBtn);
+      }
+    }
+
+    reset();
   }
-  if (testMode) {
-    window.setTimeout(function () { toast("Тестовый режим: все подарки открыты"); }, 700);
+
+  /* ==========================================================
+     АНИМАЦИЯ 1 ДЕКАБРЯ: Санта пролетает и роняет подарки.
+     До 1 декабря подарков не видно; сам пролёт — один раз
+     (флаг в localStorage) и не сразу после загрузки: через паузу,
+     чтобы страница успела отрисоваться, и только когда вкладка
+     видна, а сцена попала в экран.
+     Тест: #testDrop — пролёт и падение подарков прямо сейчас.
+     ========================================================== */
+  var KEY_SANTA = "advent-2026:santa";
+  var eventTest = /(^|[#&?])test(Drop|Ride|Sledge)\b/i.test(window.location.hash);
+  var flying = false;
+
+  /* ---------- картинки ---------- */
+  // Сани едут ВПРАВО (так как это полёт слева направо):
+  // олень спереди (справа), сани и Санта сзади. Никакого зеркала.
+  // Сани едут ВПРАВО (полёт идёт слева направо): олень бежит спереди (справа),
+  // сани и Санта сзади. Мешок лежит в санях — оттуда и сыплются подарки.
+  // Сани едут ВПРАВО (полёт слева направо): олень спереди (справа), сани и Санта сзади,
+  // мешок лежит в санях — оттуда и сыплются подарки. Без HTML-комментариев в SVG!
+  // Сани едут ВПРАВО (полёт слева направо): олень спереди (справа), сани и Санта сзади,
+  // мешок лежит в санях — оттуда и сыплются подарки.
+  // Рисунок зашит base64 в data:image/svg+xml — никаких проблем с кавычками/разметкой.
+  // Сани едут ВПРАВО: олень спереди (справа), сани и Санта сзади, мешок в санях.
+  // Санта: спина к нам, рука с рукавицей тянется к подаркам, из-под шапки борода и нос.
+  // Рисунок — data:image/svg+xml;base64 (никаких кавычек и проблем с разметкой).
+  var SLEDGE_SVG = '<img class="sledge-art" alt="" aria-hidden="true" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 220\"><defs><linearGradient id=\"r\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e0473b\"/><stop offset=\"1\" stop-color=\"#a3221b\"/></linearGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b07a48\"/><stop offset=\"1\" stop-color=\"#6f4527\"/></linearGradient><linearGradient id=\"d\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#9a6a3e\"/><stop offset=\"1\" stop-color=\"#6a4122\"/></linearGradient><radialGradient id=\"g\"><stop offset=\"0\" stop-color=\"#ffe9a8\" stop-opacity=\".9\"/><stop offset=\"1\" stop-color=\"#ffe9a8\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"n\"><stop offset=\"0\" stop-color=\"#ff5a48\" stop-opacity=\".95\"/><stop offset=\"1\" stop-color=\"#ff5a48\" stop-opacity=\"0\"/></radialGradient><g id=\"deer\"><g stroke=\"#5b3a1e\" stroke-width=\"6\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M-24 8Q-44 14-62 12\"/><path d=\"M-12 10Q-30 26-50 34\"/><path d=\"M24 8Q42 16 62 14\"/><path d=\"M14 10Q30 28 52 36\"/></g><g fill=\"#2e1c0e\"><circle cx=\"-62\" cy=\"12\" r=\"3.4\"/><circle cx=\"-50\" cy=\"34\" r=\"3.4\"/><circle cx=\"62\" cy=\"14\" r=\"3.4\"/><circle cx=\"52\" cy=\"36\" r=\"3.4\"/></g><ellipse rx=\"36\" ry=\"16\" fill=\"url(#d)\"/><ellipse cx=\"4\" cy=\"8\" rx=\"26\" ry=\"6\" fill=\"#d1a577\" opacity=\".55\"/><path d=\"M26-8Q44-22 50-36L62-32Q56-12 40 6Z\" fill=\"url(#d)\"/><path d=\"M50-38Q68-46 82-34Q82-26 70-26Q60-24 52-30Z\" fill=\"url(#d)\"/><path d=\"M56-40L52-50L62-44Z\" fill=\"#7a4e2c\"/><path d=\"M60-44Q58-62 68-70M64-54Q74-60 76-70M60-46Q48-58 52-72\" stroke=\"#4a2e17\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"-35\" cy=\"-7\" r=\"5.5\" fill=\"#f4ecdc\"/><circle cx=\"80\" cy=\"-31\" r=\"3.4\" fill=\"#4a2e17\"/><path d=\"M30-9Q36 2 38 8\" stroke=\"#e9cb80\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"37\" cy=\"9\" r=\"3.4\" fill=\"#e9cb80\"/></g></defs><ellipse cx=\"170\" cy=\"120\" rx=\"190\" ry=\"76\" fill=\"url(#g)\" opacity=\".22\"/><g fill=\"#ffe9a8\"><circle cx=\"22\" cy=\"124\" r=\"3\" opacity=\".8\"/><circle cx=\"10\" cy=\"110\" r=\"2.2\" opacity=\".55\"/><circle cx=\"26\" cy=\"140\" r=\"2\" opacity=\".5\"/><circle cx=\"6\" cy=\"132\" r=\"1.6\" opacity=\".35\"/><circle cx=\"18\" cy=\"98\" r=\"1.5\" opacity=\".35\"/></g><path d=\"M214 105Q270 114 340 116M352 108Q380 98 404 90\" stroke=\"#e9cb80\" stroke-width=\"1.6\" fill=\"none\"/><use href=\"#deer\" transform=\"translate(312 120) scale(.85)\"/><use href=\"#deer\" transform=\"translate(408 94) scale(.8)\"/><circle cx=\"472\" cy=\"69\" r=\"11\" fill=\"url(#n)\"/><circle cx=\"472\" cy=\"69\" r=\"3.6\" fill=\"#ff4b3e\"/><path d=\"M56 178Q122 188 212 180Q240 176 244 150\" stroke=\"#c9a24a\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M92 156L90 178M176 158L178 181\" stroke=\"#c9a24a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M46 112Q44 152 96 158L186 158Q222 156 234 118Q238 104 246 98L232 96Q214 112 190 108L66 106Q50 106 46 112Z\" fill=\"url(#r)\"/><path d=\"M64 108L190 110Q214 114 232 98\" stroke=\"#f1d78a\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M60 146Q120 160 200 150\" stroke=\"#f1d78a\" stroke-width=\"2.5\" fill=\"none\" opacity=\".7\"/><path d=\"M44 116C16 84 40 40 80 46C116 52 124 92 110 114Z\" fill=\"url(#b)\"/><path d=\"M52 100C44 80 54 62 72 58\" stroke=\"#c69561\" stroke-width=\"3\" fill=\"none\" opacity=\".6\"/><g transform=\"rotate(-14 84 42)\"><rect x=\"72\" y=\"26\" width=\"22\" height=\"20\" rx=\"2\" fill=\"#2f8a62\"/><rect x=\"81\" y=\"26\" width=\"4\" height=\"20\" fill=\"#f1d78a\"/></g><g transform=\"rotate(12 104 46)\"><rect x=\"96\" y=\"32\" width=\"18\" height=\"16\" rx=\"2\" fill=\"#f2e8d2\"/><rect x=\"103\" y=\"32\" width=\"4\" height=\"16\" fill=\"#c9372c\"/></g><path d=\"M70 48Q88 62 106 52\" stroke=\"#e9cb80\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M132 112C128 84 142 70 162 72C182 76 188 96 184 112Z\" fill=\"url(#r)\"/><rect x=\"130\" y=\"106\" width=\"56\" height=\"7\" rx=\"3\" fill=\"#f6efe0\"/><path d=\"M176 86Q196 90 212 104\" stroke=\"#c32d25\" stroke-width=\"10\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"214\" cy=\"105\" r=\"5.5\" fill=\"#f6efe0\"/><circle cx=\"164\" cy=\"58\" r=\"13\" fill=\"#f2c7a2\"/><path d=\"M151 60C151 84 178 84 177 60C172 70 156 70 151 60Z\" fill=\"#f8f3e6\"/><path d=\"M150 52C150 30 172 26 188 40C178 38 168 40 164 50Z\" fill=\"url(#r)\"/><rect x=\"148\" y=\"48\" width=\"28\" height=\"7\" rx=\"3.5\" fill=\"#f6efe0\"/><circle cx=\"190\" cy=\"40\" r=\"6\" fill=\"#f6efe0\"/><circle cx=\"169\" cy=\"57\" r=\"1.6\" fill=\"#3a2418\"/><circle cx=\"174\" cy=\"61\" r=\"2.2\" fill=\"#e9a98a\"/></svg>") + '">';
+
+  var SACK_SVG =
+    '<svg viewBox="0 0 60 60" aria-hidden="true">' +
+      '<path d="M20 26c0-14 20-14 20 0 0 4-3 5-3 9 0 7 8 7 8 14 0 5-8 7-18 7S9 54 9 49c0-7 8-7 8-14 0-4-3-5-3-9z" fill="#8e5a33"/>' +
+      '<path d="M20 26c0-14 20-14 20 0" stroke="#b07a4e" stroke-width="2.6" fill="none"/>' +
+      '<rect x="13" y="44" width="34" height="5" rx="2.5" fill="#b8372c"/>' +
+      '<circle cx="30" cy="47" r="2.4" fill="#e9cb80"/>' +
+    "</svg>";
+
+  function dropSvg(el) {
+    var paper = el.style.getPropertyValue("--paper"), rib = el.style.getPropertyValue("--rib");
+    return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="display:block;width:100%;height:100%">' +
+      '<rect width="100" height="100" fill="' + paper + '"/>' +
+      '<rect x="44" width="12" height="100" fill="' + rib + '"/>' +
+      '<rect y="44" width="100" height="12" fill="' + rib + '"/>' +
+      '<ellipse cx="38" cy="46" rx="13" ry="8" transform="rotate(-24 38 46)" fill="' + rib + '"/>' +
+      '<ellipse cx="62" cy="46" rx="13" ry="8" transform="rotate(24 62 46)" fill="' + rib + '"/>' +
+      '<circle cx="50" cy="50" r="5" fill="' + rib + '" stroke="rgba(0,0,0,.25)"/></svg>';
   }
+
+  /* ---------- полёт ---------- */
+  function whenSceneReady(cb) {
+    function attempt() {
+      if (!sceneEl) { cb(); return; }
+      if (document.hidden || !sceneEl.getBoundingClientRect().width) {
+        window.setTimeout(attempt, 700);
+        return;
+      }
+      if (!("IntersectionObserver" in window)) { cb(); return; }
+      var io = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (e) { return e.isIntersecting; })) return;
+        io.disconnect();
+        cb();
+      }, { threshold: 0.3 });
+      io.observe(sceneEl);
+    }
+    attempt();
+  }
+
+  // Пауза «сайт успевает прогрузиться»; дальше ждём видимую сцену
+  function startRide(markSeen, delay) {
+    window.setTimeout(function () {
+      if (flying) return;
+      whenSceneReady(function () { ride(markSeen); });
+    }, delay == null ? (reduceMotion ? 400 : 1800) : delay);
+  }
+
+  function ride(markSeen) {
+    if (flying || !sceneEl || !sleighEl || !sledgeEl || !giftEls.length) return;
+    flying = true;
+
+    var rect = sceneEl.getBoundingClientRect();
+    var W = window.innerWidth;
+    var H = window.innerHeight;
+    var sw = W < 860 ? Math.min(300, Math.max(220, W * 0.62)) : Math.min(430, Math.max(260, W * 0.3));
+    var sh = sw / 2;
+
+    sledgeEl.innerHTML = SLEDGE_SVG;
+    sledgeEl.style.width = sw + "px";
+    sledgeEl.style.height = "auto";
+    sledgeEl.style.animation = "none";      // никаких CSS-анимаций на сам корпус — только кадры
+    sledgeEl.style.transform = "translate3d(-999px,-999px,0)";
+    sledgeEl.style.opacity = "1";
+    sleighEl.classList.add("is-on");
+
+
+    // Траектория по НЕБУ: парабола над сценой. Контрольные точки кривой Безье
+    // не проходят через заданную «базу», поэтому y считаем явной формулой:
+    // y = skyY + (dipY - skyY) * 4t(1-t) — дуга, середина ниже краёв.
+    var topPad = Math.max(34, H * 0.05);                 // отступ от верха окна
+    var skyY = Math.max(rect.top + 56, topPad + sh / 2);  // «высота неба» — центр картинки
+    var dipMax = rect.top + rect.height * 0.27;          // максимум спускания — верх полога леса
+    var dipY = Math.min(dipMax, H * 0.36, rect.top + rect.height * 0.45);
+    if (dipY < skyY + 8) dipY = skyY + 8;
+    var startP = { x: -sw * 0.9, y: skyY - 24 };
+    var D = reduceMotion ? 1200 : 5600;
+    var rangeX = (W + sw * 1.8) / (D / 1000);   // px/с: реальная скорость саней по горизонтали
+    var endP = { x: W + sw * 0.9, y: skyY - 10 };
+
+    function cr(t) {
+      var arc = 4 * t * (1 - t);
+      return {
+        x: startP.x + (endP.x - startP.x) * t,
+        y: skyY + (dipY - skyY) * arc
+      };
+    }
+
+    var t0 = performance.now();
+    var queue = giftEls.slice();
+    var drops = [];
+    var bagOffset = { x: sw * -0.317, y: sw * -0.14 };   // горло мешка в рисунке саней
+    var G = 2600;   // ускорение падения, px/с² — подарки падают «тяжело»
+
+
+
+    // Цели фиксируем сразу (подарки в этот момент могут быть ещё «спрятаны»).
+    // Порядок выброса: от ближнего к саням края к дальнему и слева-направо,
+    // чтобы каждый подарок падал примерно под той точкой, где его выпустили.
+    var layout = giftEls.map(function (el) {
+      var r = el.getBoundingClientRect();
+      return { el: el, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+    });
+    var minGX = Math.min.apply(null, layout.map(function (l) { return l.x; }));
+    var maxGX = Math.max.apply(null, layout.map(function (l) { return l.x; }));
+
+    // Моменты выпуска привязаны к полёту: подарок выпускают над своим местом.
+    // Для каждой цели ищем такие t траектории, где точка мешка совпадает по x.
+    // Если не удалось (края), выпуск в обычное окно — но не больше 2 пиков в кадре.
+    var releases = [];
+    (function planReleases() {
+      // Мешок идёт по небу с постоянной горизонтальной скоростью, поэтому момент сброса
+      // считаем напрямую: подарок выпускают, когда мешок оказывается над его местом.
+      var span = endP.x - startP.x;
+      layout.forEach(function (it) {
+        var row = parseInt(it.el.dataset.row, 10) || 0;
+        var t = (it.x - bagOffset.x - startP.x) / span;
+        t = clamp(t, 0.1, 0.9) + row * 0.012 + (Math.random() - 0.5) * 0.008;
+        releases.push({ day: parseInt(it.el.dataset.day, 10), t: clamp(t, 0.1, 0.92), x: it.x });
+      });
+      releases.sort(function (a, b) { return a.t - b.t; });
+      // не больше одного подарка за ~50 мс — без «выбросов» пачками
+      for (var q = 1; q < releases.length; q++) {
+        if (releases[q].t < releases[q - 1].t + 0.009) releases[q].t = releases[q - 1].t + 0.009;
+      }
+    })();
+    var planIdx = 0;
+    var targets = layout;
+
+    // сброс идёт в средней части полёта, плавно, без рывков
+    var REL_START = 0.26, REL_END = 0.72;
+
+    function frame(now) {
+      var t = Math.min(1, (now - t0) / D);
+      var p = cr(t);
+      var angle = 9 * (1 - 2 * t) + Math.sin(now / 230) * 1.4;   // плавно: нос вниз на спуске, вверх на подъёме
+      sledgeEl.style.transform = "translate3d(" + (p.x - sw / 2) + "px," + (p.y - sh / 2) + "px,0) rotate(" + angle + "deg)";
+
+      sledgeEl.style.opacity = (t < 0.06 ? t / 0.06 : t > 0.94 ? (1 - t) / 0.06 : 1).toFixed(3);
+
+      // подарки сыпятся каждый в свой момент — над собственным местом
+      while (planIdx < releases.length && t >= releases[planIdx].t) {
+        spawnDrop(releases[planIdx].day);
+        planIdx++;
+      }
+
+      for (var i = drops.length - 1; i >= 0; i--) {
+        var d = drops[i];
+        var u = Math.min(1, (now - d.t0) / d.dur);
+        if (u < 1) {
+          // Физика падения: горизонтальная скорость постоянна, вертикальная растёт (g),
+          // и подарок сносит вперёд — так выглядит «выронил на ходу».
+          var eu = 1 - (1 - u) * (1 - u);
+          var last = 1 - u;
+          var ex = d.sx + d.vx * d.dur * u + d.resX * last * last * last;
+          var ey = d.sy + d.vy * (d.dur / 1000) * u + 0.5 * G * Math.pow(d.dur / 1000 * u, 2) + d.resY * last * last * last;
+          d.el.style.transform = "translate3d(" + ex + "px," + ey + "px,0) rotate(" + (eu * d.spin + d.rot) + "deg) scale(" + (0.38 + 0.62 * eu).toFixed(3) + ")";
+        } else {
+          land(d);
+          drops.splice(i, 1);
+        }
+      }
+
+      if (t < 1 || drops.length) {
+        if (t >= 1 && !flyingDone) { flyingDone = true; sledgeEl.style.opacity = "0"; }
+        window.requestAnimationFrame(frame);
+      } else {
+        finish();
+      }
+    }
+    var flyingDone = false;
+
+    function spawnDrop(day) {
+      var idx = day - 1;
+      var tgt = targets[idx];
+      var el = giftEls[idx];
+      var size = clamp(tgt.w * (W < 860 ? 0.5 : 0.9), 30, 110);
+      var hgt = clamp(tgt.h * (W < 860 ? 0.5 : 0.9), 24, 130);
+      var node = document.createElement("i");
+      node.className = "drop";
+      node.style.width = size + "px";
+      node.style.height = hgt + "px";
+      node.style.overflow = "hidden";
+      node.style.borderRadius = el.classList.contains("shape-round") ? "50%" : "9px";
+      node.style.transform = "none";   // сбрасываем анимацию из CSS — двигаем сами в каждом кадре
+      node.style.setProperty("--sz", size + "px");
+      node.style.setProperty("--paper", el.style.getPropertyValue("--paper"));
+      node.style.setProperty("--rib", el.style.getPropertyValue("--rib"));
+      node.innerHTML = dropSvg(el);
+      node.style.left = "0px";
+      node.style.top = "0px";
+      node.style.margin = (hgt / -2) + "px 0 0 " + (size / -2) + "px";
+
+      // Точка выпуска — там, где по плану сейчас мешок (собственный момент t)
+      var plan = null;
+      for (var ri = 0; ri < releases.length; ri++) if (releases[ri].day === day) { plan = releases[ri]; break; }
+      var rel = cr(plan ? plan.t : Math.min(1, (performance.now() - t0) / D));
+      var sx = rel.x + bagOffset.x + (Math.random() * 8 - 4);
+      var sy = rel.y + bagOffset.y + 6;
+
+      var dx = tgt.x - sx;
+      var dy = tgt.y - sy;
+      var dur = clamp(520 + Math.abs(dy) * 0.35 + Math.random() * 120, 600, 1000);
+      var T = dur / 1000;
+      // Вперёд подарок несёт скорость саней (они идут слева направо), но не
+      // больше, чем нужно, чтобы за время падения долететь до своего места.
+      var vx = clamp(dx / T, 0, rangeX * 1.25);
+      // Вертикаль: свободное падение с ускорением G; при необходимости
+      // задаём стартовую скорость, чтобы точно попасть в место за T.
+      var need = dy - 0.5 * G * T * T;
+      var vy = clamp(need / T, 0, 900);
+
+      // остаток «недолёта» гасим мягко в самом конце — подарок ложится ровно по месту
+      var ex0 = sx + vx * T;
+      var ey0 = sy + vy * T + 0.5 * G * T * T;
+
+      node.style.transform = "translate3d(" + (sx - size / 2) + "px," + (sy - size / 2) + "px,0)";
+      sleighEl.appendChild(node);
+      drops.push({
+        el: node, gift: el,
+        sx: sx, sy: sy,
+        vx: vx, vy: vy,
+        resX: (tgt.x + (Math.random() * 8 - 4)) - ex0,
+        resY: tgt.y - ey0,
+        spin: (Math.random() * 2 - 1) * 120,
+        rot: Math.random() * 20 - 10,
+        dur: dur,
+        tx: tgt.x, ty: tgt.y, size: size, hgt: hgt,
+        t0: performance.now()
+      });
+    }
+
+    function land(d) {
+      d.el.remove();
+      var bsz = Math.max(26, d.size * 0.5);
+      var burst = document.createElement("i");
+      burst.className = "drop-burst";
+      burst.style.left = d.tx + "px";
+      burst.style.top = (d.ty + d.hgt * 0.3) + "px";
+      burst.style.setProperty("--sz", bsz + "px");
+      burst.style.margin = (-bsz / 2) + "px 0 0 " + (-bsz / 2) + "px";
+      sleighEl.appendChild(burst);
+      window.setTimeout(function () { burst.remove(); }, 800);
+      if (!reduceMotion && d.ty < H + 20) {
+        for (var k = 0; k < 7; k++) {
+          var sp = document.createElement("i");
+          sp.className = "snow-puff";
+          sp.style.left = (d.tx + (k - 3) * d.size * 0.12) + "px";
+          sp.style.top = (d.ty + d.hgt * 0.45) + "px";
+          sleighEl.appendChild(sp);
+          sp.animate([
+            { transform: "translate(0,0) scale(1)", opacity: 0.9 },
+            { transform: "translate(" + ((k - 3) * 9 + (Math.random() * 8 - 4)).toFixed(1) + "px," + (-10 - Math.random() * 18).toFixed(1) + "px) scale(.3)", opacity: 0 }
+          ], { duration: 620, easing: "ease-out" });
+          (function (n) { window.setTimeout(function () { n.remove(); }, 660); })(sp);
+        }
+      }
+      d.gift.classList.add("is-landed");   // подарок появляется ровно в момент приземления
+    }
+
+    function finish() {
+      sleighEl.classList.remove("is-on");
+      sledgeEl.innerHTML = "";
+      sledgeEl.style.transform = "translate3d(-999px,-999px,0)";
+      drops.forEach(function (d) { d.el.remove(); });
+      $$(".drop-burst", sleighEl).forEach(function (n) { n.remove(); });
+      drops.length = 0;
+      flying = false;
+      if (markSeen) writeStore(KEY_SANTA, "1");
+      releaseGifts(true);
+      if (scrollCueEl && layout[0] && layout[0].y > H) {   // телефон: подарки ниже сцены
+        scrollCueEl.classList.add("finale");
+        window.setTimeout(function () { scrollCueEl.classList.remove("finale"); }, 9000);
+      }
+      if (!eventTest) toast("С подарками! Санта пролетел над поляной — подарок №1 уже ждёт тебя", 6500);
+    }
+
+    window.requestAnimationFrame(frame);
+  }
+
+  /* ---------- появление подарков ---------- */
+  function releaseGifts(landed) {
+    if (!giftsLayer) return;
+    giftsLayer.classList.remove("is-hiding");
+    if (landed) {   // подарки уже приземлились по одному — второй раз не «выскакиваем»
+      window.setTimeout(function () { giftEls.forEach(function (el) { el.classList.remove("is-landed"); }); }, 900);
+      return;
+    }
+    if (reduceMotion) return;
+    giftEls.forEach(function (el, i) {
+      el.style.animation = "giftLand .9s cubic-bezier(.2,1.6,.4,1) both";
+      el.style.animationDelay = (i * 0.04) + "s";
+    });
+    window.setTimeout(function () {
+      giftEls.forEach(function (el) { el.style.animation = ""; el.style.animationDelay = ""; });
+    }, 2600);
+  }
+
+  /* ---------- старт ---------- */
+  // Без явного «сейчас 1 декабря или позже» (например, при неверных часах
+  // компьютера) пролёт не запускаем — иначе он сгорит раньше времени.
+  if (Date.now() < startTime() && !eventTest) {
+    try {
+      var m = new Date().getMonth();
+      if (m >= 0 && m <= 10) console.warn("Адвент: дата на устройстве раньше 1 декабря 2026 — проверь часы.");
+    } catch (e) {}
+  }
+  var seenSanta = !!readStore(KEY_SANTA) && !eventTest;
+
+  if (eventTest && /testDrop\b/i.test(window.location.hash)) {
+    window.setTimeout(function () { startRide(false); }, 1200);
+  } else if (eventTest && /testRide\b/i.test(window.location.hash)) {
+    // пролёт без «переезда» подарков: подарки просто появляются в конце
+    giftsLayer && giftsLayer.classList.add("is-hiding");
+    window.setTimeout(function () { startRide(false); }, 900);
+  } else if (eventTest && /testSledge\b/i.test(window.location.hash)) {
+    // статичная картинка саней для проверки рисунка
+    sledgeEl.innerHTML = SLEDGE_SVG;
+    sledgeEl.style.cssText = "position:fixed;left:calc(50% - 340px);top:calc(50% - 170px);width:680px;height:340px;transform:none;animation:none";
+    sleighEl.style.cssText = "display:block;z-index:900;background:#0b1a30";
+  } else if (testMode) {
+    // тестовый режим: всё открыто и видно
+    releaseGifts();
+  } else if (Date.now() < startTime()) {
+    // подарки прячем до 1 декабря, но ничем не закрываем поляну
+    giftsLayer && giftsLayer.classList.add("is-hiding");
+  } else if (!seenSanta) {
+    giftsLayer && giftsLayer.classList.add("is-hiding");
+    startRide(true);
+  } else {
+    releaseGifts();
+  }
+
+  window.__advRide = function () { startRide(false); };
+  window.__advOpen1 = function () { openModal(1); };
 })();
 </script>
 </body>
