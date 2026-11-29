@@ -7,6 +7,9 @@
 <title>Адвент-календарь · декабрь 2026</title>
 <meta name="description" content="Тридцать один подарок в заснеженном зимнем лесу. Интерактивный адвент-календарь на декабрь 2026.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    БАЗА
@@ -56,7 +59,7 @@ img{ max-width:100%; display:block; }
   position:relative;
   height:100svh;
   min-height:0;
-  overflow:hidden;
+  overflow-x:clip;   /* горизонталь обрезаем, а верх — нет: секреты слетают с неба */
   isolation:isolate;
   background:var(--night);
 }
@@ -82,33 +85,9 @@ img{ max-width:100%; display:block; }
   will-change:transform;
 }
 
-/* ---------- небо ---------- */
+/* ---------- небо ----------
+   Никаких пятен и мягких блобов: тёмное небо, луна и звёзды. */
 .sky{ --k:5; }
-
-.aurora{
-  position:absolute;
-  border-radius:50%;
-  filter:blur(70px);
-  opacity:.32;
-  mix-blend-mode:screen;
-  animation:drift 30s ease-in-out infinite alternate;
-}
-.aurora.a1{
-  width:74vw; height:34vh;
-  left:-10%; top:-6%;
-  background:radial-gradient(circle at 50% 50%, rgba(44,150,158,.5), transparent 68%);
-}
-.aurora.a2{
-  width:60vw; height:28vh;
-  right:-8%; top:-4%;
-  background:radial-gradient(circle at 50% 50%, rgba(108,72,176,.45), transparent 68%);
-  animation-duration:38s;
-  animation-delay:-10s;
-}
-@keyframes drift{
-  0%{ transform:translate3d(0,0,0) scale(1); }
-  100%{ transform:translate3d(3%,2%,0) scale(1.14); }
-}
 
 .moon{
   position:absolute;
@@ -140,7 +119,10 @@ img{ max-width:100%; display:block; }
   animation:twinkle var(--t,4s) ease-in-out infinite;
   animation-delay:var(--dl,0s);
 }
-.stars span.big{ box-shadow:0 0 6px 1px rgba(255,255,255,.65); }
+/* у крупных — водянистый ореол, а не резкий квадрат тени */
+.stars span.big{
+  box-shadow:0 0 4px 1px rgba(255,255,255,.5), 0 0 10px 3px rgba(210,228,255,.18);
+}
 @keyframes twinkle{
   0%,100%{ opacity:.15; transform:scale(.8); }
   50%{ opacity:1; transform:scale(1); }
@@ -351,13 +333,17 @@ img{ max-width:100%; display:block; }
   background:linear-gradient(90deg, transparent, var(--gold));
 }
 
+/* письменный, каллиграфический шрифт (Great Vibes + Fallback Cormorant) */
+:root{ --script:"Great Vibes","Cormorant Garamond",var(--serif); }
+
 h1{
-  margin:0;
-  font-family:var(--serif);
+  margin:0 0 2px;
+  font-family:var(--script);
   font-weight:400;
-  font-size:clamp(25px, 3.5vw, 44px);
-  line-height:1.03;
-  letter-spacing:-.01em;
+  font-size:clamp(38px, 5.4vw, 68px);
+  line-height:1.08;
+  letter-spacing:.005em;
+  padding-right:.12em;
   color:var(--cream);
   text-shadow:0 8px 34px rgba(0,0,0,.65);
 }
@@ -387,6 +373,23 @@ h1 em{
   justify-content:flex-end;
   padding-top:6px;
 }
+/* Слева таймер, справа — две шкалы друг под другом, выровненные по подписям.
+   Сетка держит ширину полосок одинаковой в обеих строках. */
+.status-main{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.status-bars{
+  display:grid;
+  grid-template-rows:auto auto;
+  row-gap:8px;
+  justify-items:end;
+}
+.status-bars .bar{ width:112px; }
+/* одна общая колонка подписей: «0 / ?», «1 / ?» и «3 / 3» не дёргают верстку */
+.status-bars .plabel{ min-width:3.4em; text-align:right; }
+.status-bars .progress{ justify-content:flex-end; }
 
 .chip{
   display:inline-flex;
@@ -440,6 +443,25 @@ h1 em{
   white-space:nowrap;
 }
 
+/* Вторая шкала — секретные. Стоит ровно под первой, той же ширины
+   и с тем же шагом, но полоска тёплая, янтарно-оранжевая */
+.progress.secret{
+  gap:10px;
+  cursor:default;
+}
+.progress.secret .bar{ height:5px; }
+.progress.secret .bar i{
+  background:linear-gradient(90deg,#8a3b12,#d9702a 55%,#ffb765);
+  box-shadow:0 0 10px rgba(255,140,60,.55);
+}
+.progress.secret .plabel{
+  font-size:11px;
+  letter-spacing:.04em;
+  color:rgba(255,186,128,.85);
+}
+.progress.secret.is-full .bar i{ box-shadow:0 0 14px rgba(255,170,90,.9); }
+.progress.secret.is-full .plabel{ color:#ffc98f; }
+
 .hudbtns{ display:flex; gap:8px; }
 .icon{
   width:36px; height:36px;
@@ -483,6 +505,139 @@ h1 em{
   z-index:25;
   pointer-events:none;
 }
+
+/* секреты живут в своём слое поверх всей сцены — чтобы ничто их не перекрывало */
+.gifts.secrets{
+  z-index:45;
+  overflow:visible;
+}
+
+/* Коробки в панели не стоят на поляне — панель сама их показывает */
+.gifts.secrets{ display:none; }
+
+/* ============================================================
+   ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ СЕКРЕТОВ
+   ============================================================ */
+.secrets-drawer{
+  position:fixed;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:60;
+  display:flex;
+  align-items:stretch;
+  /* скрыта целиком, пока не найден первый секрет */
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .5s ease, visibility 0s linear .5s;
+}
+.secrets-drawer.is-visible{
+  opacity:1;
+  visibility:visible;
+  pointer-events:none;
+  transition:opacity .5s ease, visibility 0s linear 0s;
+}
+/* в закрытом виде ловит клики только сама закладка */
+.secrets-drawer > *,
+.secrets-drawer .secrets-panel *{ pointer-events:auto; }
+
+.secrets-tab{
+  align-self:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  padding:14px 8px;
+  border:1px solid var(--line);
+  border-right:0;
+  border-radius:14px 0 0 14px;
+  overflow:hidden;
+  background:rgba(8,16,30,.82);
+  backdrop-filter:blur(8px);
+  color:var(--gold);
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  writing-mode:vertical-rl;
+  cursor:pointer;
+  box-shadow:-6px 0 22px -12px rgba(0,0,0,.9);
+  transition:color .25s, background .25s;
+}
+.secrets-tab:hover,
+.secrets-tab[aria-expanded="true"]{ color:#fff2cd; background:rgba(28,40,62,.92); }
+.secrets-count{ writing-mode:horizontal-tb; font-size:14px; line-height:1; }
+.secrets-tab.has-new .secrets-count{ animation:pulse 2.4s ease-in-out infinite; text-shadow:0 0 10px rgba(233,203,128,.9); }
+.secrets-word{ writing-mode:vertical-rl; }
+
+.secrets-panel{
+  position:relative;
+  width:0;
+  visibility:hidden;
+  overflow:hidden;
+  opacity:0;
+  border-left:1px solid var(--line);
+  /* закруглённые углы со стороны, которая смотрит в экран */
+  border-radius:16px 0 0 16px;
+  background:rgba(7,13,25,.94);
+  backdrop-filter:blur(10px);
+  transition:width .42s cubic-bezier(.2,.8,.2,1), opacity .25s ease;
+}
+.secrets-drawer.is-open .secrets-panel{ width:clamp(110px, 9vw, 150px); opacity:1; visibility:visible; }
+.secrets-panel > *{ opacity:0; transition:opacity .3s ease .15s; }
+.secrets-drawer.is-open .secrets-panel > *{ opacity:1; }
+
+.secrets-title{
+  margin:0;
+  padding:40px 18px 12px;
+  font-family:var(--script);
+  font-size:24px;
+  line-height:1;
+  color:var(--cream);
+  white-space:nowrap;
+}
+/* вертикальная колонка: одна коробка под другой, во всю ширину панели */
+.secrets-grid{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:12px;
+  padding:4px 18px 18px;
+  pointer-events:none;
+}
+/* до ввода даты коробки невидимы — место просто пустое */
+.secrets-grid .gift-secret{ visibility:hidden; pointer-events:none; }
+.secrets-grid .gift-secret[data-unlocked]{ visibility:visible; pointer-events:auto; }
+/* круглые, того же вида, что «круглые» коробки на поляне */
+.secrets-grid .gift-secret{
+  position:relative;
+  width:100%;
+  height:auto;
+  aspect-ratio:1 / 1;
+  transform:none;
+}
+.secrets-grid .gift-secret:hover,
+.secrets-grid .gift-secret:focus-visible{ transform:translateY(-2px); }
+.secrets-grid .gift-secret.is-revealing .g-card{ animation:cardPop .9s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes cardPop{
+  0%{ transform:translateX(-26px); opacity:0; filter:brightness(2.4) drop-shadow(0 0 16px rgba(255,226,150,.9)); }
+  60%{ opacity:1; }
+  100%{ transform:none; opacity:1; filter:none; }
+}
+.secrets-close{
+  position:absolute;
+  top:10px; right:10px;
+  width:28px; height:28px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:#cbd7e9;
+  cursor:pointer;
+  line-height:1;
+}
+.secrets-close:hover{ color:#fff; background:rgba(233,203,128,.14); }
+.secrets-drawer.is-open .secrets-close{ display:grid; place-items:center; }
+.secrets-close{ display:none; }
 
 .gift{
   position:absolute;
@@ -797,9 +952,10 @@ h1 em{
 
 /* пока подарки не «прилетели» — их не видно и они не нажимаются */
 .gifts.is-hiding{ visibility:hidden; }
-.gifts.is-hiding .gift{ pointer-events:none; }
+.gifts.is-hiding > .gift{ pointer-events:none; }
 /* подарок виден сразу, как только приземлился, — слой остаётся скрытым для остальных */
 .gifts.is-hiding .gift.is-landed{ visibility:visible; }
+/* ...и секретная коробка тоже: её «время» — введённый код, а не дата */
 .gift.is-landed .g-card{ transform-origin:50% 100%; animation:cardThud .6s ease-out backwards; }
 @keyframes cardThud{
   0%{ transform:translateY(-16%) scale(1.1,.9); filter:brightness(2.2) drop-shadow(0 0 16px rgba(255,226,150,.9)); }
@@ -921,6 +1077,7 @@ h1 em{
 
 @media (max-width: 860px){
   .sledge{ width:clamp(200px, 62vw, 300px); }
+  /* секретная коробка на телефоне — той же величины, что соседняя «круглая» (день 24) */
 }
 
 /* ============================================================
@@ -1190,8 +1347,12 @@ h1 em{
     padding-top:0;
     gap:10px 12px;
   }
-  .bar{ width:92px; }
-
+  .status-main{
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:8px 12px;
+  }
+  .status-bars .bar{ width:92px; }
   .scene{
     position:relative;
     order:1;
@@ -1201,7 +1362,6 @@ h1 em{
   }
   .tree{ height:min(46svh, 400px); bottom:12%; }
   .moon{ right:9%; top:7%; width:54px; }
-  .aurora{ filter:blur(48px); opacity:.24; }
   .drift{ filter:blur(12px); }
   .grain{ opacity:.16; }
 
@@ -1377,10 +1537,18 @@ h1 em{
       <p class="tagline" id="tagline">Тридцать один подарок в заснеженном лесу. Открывай по одному — с первого по тридцать первое декабря.</p>
     </div>
     <div class="status">
-      <div class="chip"><i class="dot"></i><span id="countdown">считаю дни…</span></div>
-      <div class="progress">
-        <span class="bar"><i id="bar"></i></span>
-        <span class="plabel" id="plabel">0 / 31</span>
+      <div class="status-main">
+        <div class="chip"><i class="dot"></i><span id="countdown">считаю дни…</span></div>
+        <div class="status-bars">
+          <div class="progress">
+            <span class="bar"><i id="bar"></i></span>
+            <span class="plabel" id="plabel">0 / 31</span>
+          </div>
+          <div class="progress secret" id="secretProgress" title="Секретные подарки">
+            <span class="bar"><i id="secBar"></i></span>
+            <span class="plabel" id="secLabel">0 / ?</span>
+          </div>
+        </div>
       </div>
       <div class="hudbtns">
         <button class="icon" id="soundBtn" type="button" aria-pressed="true" aria-label="Звук">♪</button>
@@ -1391,8 +1559,6 @@ h1 em{
 
   <div class="scene" aria-hidden="true">
     <div class="layer sky">
-      <div class="aurora a1"></div>
-      <div class="aurora a2"></div>
       <div class="stars" id="stars"></div>
       <div class="moon"></div>
     </div>
@@ -1433,11 +1599,24 @@ h1 em{
   <div class="gifts" id="gifts"></div>
 
   <p class="hint" id="hint">нажми на подарок — внутри сюрприз</p>
+  <p class="secret-hint" aria-hidden="true">говорят, на поляне спрятан ещё один подарок…</p>
 
   <div class="sleigh" id="sleigh" aria-hidden="true">
     <div class="sledge" id="sledge"></div>
   </div>
 </main>
+
+<aside class="secrets-drawer" id="secretsDrawer" aria-label="Секретные подарки">
+  <button class="secrets-tab" id="secretsTab" type="button" aria-expanded="false" aria-controls="secretsPanel" aria-label="Секретные подарки">
+    <span class="secrets-count" id="secretsBadge">✦</span>
+    <span class="secrets-word">секреты</span>
+  </button>
+  <div class="secrets-panel" id="secretsPanel">
+    <p class="secrets-title">Секреты</p>
+    <div class="secrets-grid" id="secretsGrid"></div>
+    <button class="secrets-close" id="secretsClose" type="button" aria-label="Закрыть панель">✕</button>
+  </div>
+</aside>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
@@ -1463,6 +1642,17 @@ h1 em{
   var YEAR = 2026;
   var MONTH = 11;          // декабрь (0-based)
   var TOTAL = 31;
+  var SECRET = 32;                       // первый секретный подарок (дни 32, 33, 34 — вне мозаики)
+
+  /* ==========================================================
+     СЕКРЕТЫ. Это даты — их печатают на клавиатуре
+     где угодно на странице. Формат ввода: ДДММГГ с точками:
+     1. 16.08.26   2. 22.09.26   3. 04.11.26
+     ========================================================== */
+  var SECRET_CODES = ["16.08.26", "22.09.26", "04.11.26"];
+  var KEY_SECRET = "advent-2026:secret";   // JSON-массив найденных секретов, напр. [1613]
+  var SECRET_TOTAL = SECRET_CODES.length;  // = 3
+
   var KEY_OPENED = "advent-2026:opened";
   var KEY_SOUND  = "advent-2026:sound";
 
@@ -1496,7 +1686,8 @@ var CONTENT = [
   { type: "text", title: "День 11", text: "Содержимое дня 11." },
   { type: "text", title: "День 12", text: "Содержимое дня 12." },
   { type: "text", title: "День 13", text: "Содержимое дня 13." },
-  { type: "text", title: "День 14", text: "Содержимое дня 14." },
+  // День 14 – подсказка про секреты
+  { type: "card", title: "День 14. Подсказка", text: "В этом календаре есть не только 31 коробка.\n\nГде-то спрятаны дни, которых здесь нет. Если набрать на клавиатуре особенную дату — день.месяц.год, — на поляне появится лишняя коробка.\n\nДаты выбирала не случайно. Такие, которые что-то значат для нас двоих. Вспомни.\n\nИ да, сброс их убирает — придётся набирать заново.)", sign: "— твой календарь" },
   { type: "text", title: "День 15", text: "Содержимое дня 15." },
   { type: "text", title: "День 16", text: "Содержимое дня 16." },
   { type: "text", title: "День 17", text: "Содержимое дня 17." },
@@ -1513,7 +1704,12 @@ var CONTENT = [
   { type: "text", title: "День 28", text: "Содержимое дня 28." },
   { type: "text", title: "День 29", text: "Содержимое дня 29." },
   { type: "text", title: "День 30", text: "Содержимое дня 30." },
-  { type: "text", title: "День 31", text: "Содержимое дня 31." }
+  { type: "text", title: "День 31", text: "Содержимое дня 31." },
+  // День 32 – секретный, открывается кодом (см. СЕКРЕТНЫЙ КОД ниже)
+  { type: "card", title: "А ты нашла секрет", text: "Тридцать второй. Такого нет в обычном календаре — он есть только для той, которая вводит коды на клавиатуре в поисках лазеек. Пха.\n\nТут я бы написал что-то только для тебя. Скажи — впишу что попросишь.", sign: "— твой календарь" },
+  // Дни 33 и 34 – второй и третий секреты
+  { type: "card", title: "Ещё один секрет", text: "Тридцать третий. Ты не просто любопытная — ты упорная.\n\nТут тоже будет что-то для тебя. Скажи — впишу.", sign: "— твой календарь" },
+  { type: "card", title: "Третий секрет", text: "Тридцать четвёртый. И это третий, последний секрет.\n\nПоздравляю: ты нашла всё, что было спрятано. Хотя стоп — теперь поищи, что лежит в каждой из этих трёх коробок.", sign: "— твой календарь" }
 ];
 
 
@@ -1527,6 +1723,11 @@ var CONTENT = [
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function pad(n) { return n < 10 ? "0" + n : String(n); }
+  function roman(n) {
+    var map = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]], out = "";
+    map.forEach(function (m) { while (n >= m[0]) { out += m[1]; n -= m[0]; } });
+    return out;
+  }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
   function readStore(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
@@ -1553,18 +1754,34 @@ var CONTENT = [
       if (Array.isArray(arr)) {
         arr.forEach(function (d) {
           d = parseInt(d, 10);
-          if (d >= 1 && d <= TOTAL) opened.add(d);
+          if (d >= 1 && d <= SECRET + SECRET_TOTAL - 1) opened.add(d);
         });
       }
     } catch (e) {}
   })();
-
   var soundOn = readStore(KEY_SOUND) !== "off";
   var testMode = /(^|[#&?])test\b/i.test(window.location.hash);
+  // Найденные коды (хранятся как числа вида 1613 = 16.08 2026). Коробки существуют,
+  // пока код введён и прогресс не сбрасывали; открытость — в общем списке KEY_OPENED.
+  var secretFound = (function () {
+    var raw = readStore(KEY_SECRET);
+    var n = parseInt(raw, 10);
+    if (raw === "1") return [1];   // старый формат: «первый найден» → трактуем как код №1
+    if (!raw) return [];
+    try {
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.map(Number).filter(function (x) { return !isNaN(x); }) : [];
+    } catch (e) { return []; }
+  })();
+  function secretDay(codeIndex) { return SECRET + codeIndex; }     // 32 / 33 / 34
+  function secretsCount() { return secretFound.length; }
+  // Какие из секретных коробок уже открыты кодом
+  function secretKnown(day) { return secretFound.indexOf(day) >= 0; }
 
   /* РАЗБЛОКИРОВКА. false — боевой режим: подарки открываются по датам.
      true — открыты все сразу (только чтобы проверить содержимое). */
   var UNLOCK_ALL = false;
+
 
   var stage = $("#stage");
   var sceneEl = $(".scene");
@@ -1575,6 +1792,13 @@ var CONTENT = [
   var countdownEl = $("#countdown");
   var barEl = $("#bar");
   var plabelEl = $("#plabel");
+  var secBarEl = $("#secBar");
+  var secLabelEl = $("#secLabel");
+  var secProgressEl = $("#secretProgress");
+  var secretsDrawerEl = $("#secretsDrawer");
+  var secretsTabEl = $("#secretsTab");
+  var secretsBadgeEl = $("#secretsBadge");
+  var secretsCloseEl = $("#secretsClose");
   var hintEl = $("#hint");
   var toastEl = $("#toast");
   var modal = $("#modal");
@@ -1700,7 +1924,8 @@ var CONTENT = [
     var html = "";
     for (var i = 0; i < n; i++) {
       var size = rnd() > 0.88 ? 2.6 : rnd() > 0.5 ? 2 : 1.5;
-      html += '<span class="' + (size > 2.4 ? "big" : "") + '" style="'
+      html += '<span class="' + (size > 2.2 ? "big" : "") + '" style="'
+        + "transform-origin:" + (0.8 / size).toFixed(2) + "px " + (0.8 / size).toFixed(2) + "px;"
         + "left:" + (rnd() * 100).toFixed(2) + "%;"
         + "top:" + (rnd() * 58).toFixed(2) + "%;"
         + "width:" + size + "px;height:" + size + "px;"
@@ -1974,10 +2199,38 @@ var CONTENT = [
         });
       }
     });
+
+    // Три секретных подарка (32, 33, 34) заранее лежат на поляне, но невидимы:
+    // каждый «проявляется», когда ввести свой код-дату.
+    // Секреты висят на верёвках с надписи «Адвент-календарь»; точное место —
+    // под словами заголовка, его считает placeSecretAnchors() в пикселях.
+    // Здесь только длина верёвки и запасной угол.
+    [
+      { idx: 0, rope: "12vh", r: -1.2 },
+      { idx: 1, rope: "19vh", r: 1.0 },
+      { idx: 2, rope: "27vh", r: -0.8 }
+    ].forEach(function (s) {
+      out.push({
+        day: SECRET + s.idx,
+        row: 2,
+        shape: "round",
+        x: 50,
+        y: 50,
+        w: 50,
+        h: 50,
+        r: s.r,
+        z: 33 + s.idx,
+        secret: true,
+        rope: s.rope
+      });
+    });
     return out;
   }
 
   var giftEls = [];
+
+  // Секретки живут в выезжающей панели справа, а не на поляне
+  var secretsGrid = $("#secretsGrid");
 
   (function buildGifts() {
     if (!giftsLayer) return;
@@ -1991,20 +2244,18 @@ var CONTENT = [
 
       var el = document.createElement("button");
       el.type = "button";
-      el.className = "gift" + (g.shape ? " shape-" + g.shape : "");
+      el.className = "gift" + (g.secret ? " gift-secret" : (g.shape ? " shape-" + g.shape : ""));
       el.dataset.day = day;
+      if (g.secret) el.dataset.secret = "1";
       el.dataset.row = g.row;
       el.dataset.x = g.x.toFixed(2);
       el.dataset.y = g.y.toFixed(2);
       el.dataset.w = g.w.toFixed(1);
       el.style.cssText =
-        "--x:" + g.x.toFixed(2) +
-        ";--y:" + g.y.toFixed(2) +
-        ";--w:" + g.w.toFixed(1) +
-        ";--h:" + g.h.toFixed(1) +
-        ";--r:" + g.r.toFixed(2) + "deg" +
-        ";--z:" + g.z +
-        ";--paper:" + paper.p +
+        (g.secret ? "" : "--x:" + g.x.toFixed(2) + ";--y:" + g.y.toFixed(2) +
+          ";--w:" + g.w.toFixed(1) + ";--h:" + g.h.toFixed(1) + ";--r:" + g.r.toFixed(2) + "deg;" + ";--z:" + g.z + ";") +
+        (g.secret ? ";--z:1;" : "") +
+        "--paper:" + paper.p +
         ";--ink:" + paper.ink +
         ";--rib:" + paper.r +
         (pat ? ";--pat:" + pat : "");
@@ -2017,31 +2268,34 @@ var CONTENT = [
         '<span class="g-card">' +
           '<span class="g-wrap"><span class="g-v"></span><span class="g-h"></span></span>' +
           '<span class="g-bow" aria-hidden="true">' + BOW_SVG + "</span>" +
-          '<span class="g-num">' + pad(day) + "</span>" +
+          '<span class="g-num">' + (g.secret ? roman(day) : pad(day)) + "</span>" +
           '<span class="g-lock" aria-hidden="true">' + LOCK_SVG + "</span>" +
           '<span class="g-check">✓</span>' +
         "</span>" +
-        (special ? '<span class="g-tag">' + pad(day) + "</span>" : "") +
+        (special && !g.secret ? '<span class="g-tag">' + pad(day) + "</span>" : "") +
         (sprig ? '<span class="g-sprig">' + SPRIG_SVG + "</span>" : "") +
-        '<span class="g-drift"></span>';
+                '<span class="g-drift"></span>';
 
-      frag.appendChild(el);
+      (g.secret ? secretsGrid : giftsLayer).appendChild(el);
       giftEls.push(el);
     });
-
-    giftsLayer.appendChild(frag);
   })();
 
   /* ==========================================================
      ПРОГРЕСС / СОСТОЯНИЯ
      ========================================================== */
   function refresh() {
+    // секретные подарки существуют, только когда их коды нашли
+    document.body.classList.toggle("has-secret", secretsCount() > 0);
+
     giftEls.forEach(function (el) {
       var day = parseInt(el.dataset.day, 10);
       var isOpen = opened.has(day);
-      var locked = !canOpen(day);
-      var isToday = day === todayDay() && !isOpen && !locked;
+      // секрет появляется уже «доступным», как обычная коробка, наступившая в свой день
+      var locked = day >= SECRET ? false : !canOpen(day);
+      var isToday = day !== SECRET && day === todayDay() && !isOpen && !locked;
 
+      if (day >= SECRET) el.toggleAttribute("data-unlocked", secretFound.indexOf(day) >= 0);
       el.classList.toggle("state-locked", locked && !isOpen);
       el.classList.toggle("state-opened", isOpen);
       el.classList.toggle("state-today", isToday);
@@ -2054,8 +2308,23 @@ var CONTENT = [
       el.setAttribute("aria-expanded", isOpen ? "true" : "false");
     });
 
-    if (barEl) barEl.style.width = (opened.size / TOTAL * 100).toFixed(2) + "%";
-    if (plabelEl) plabelEl.textContent = opened.size + " / " + TOTAL;
+    // Первая шкала — по 31 обычному подарку; секреты считаются отдельно, ниже
+    var seen = 0;
+    opened.forEach(function (d) { if (d < SECRET) seen++; });
+    if (barEl) barEl.style.width = (seen / TOTAL * 100).toFixed(2) + "%";
+    if (plabelEl) plabelEl.textContent = seen + " / " + TOTAL;
+
+    // Вторая шкала — секретные: появившаяся коробка = +1 шаг
+    var foundN = secretsCount();
+    if (secBarEl) secBarEl.style.width = (Math.min(foundN, SECRET_TOTAL) / SECRET_TOTAL * 100).toFixed(2) + "%";
+    // Сколько всего секретов — не подсказываем: «0 / ?», «1 / ?», «2 / ?» и только в конце «3 / 3»
+    if (secLabelEl) secLabelEl.textContent = foundN + " / " + (foundN >= SECRET_TOTAL ? SECRET_TOTAL : "?");
+    if (secProgressEl) secProgressEl.classList.toggle("is-full", foundN >= SECRET_TOTAL);
+
+    // Выезжающая панель: пока не найден первый секрет — её вообще нет на экране
+    if (secretsDrawerEl) secretsDrawerEl.classList.toggle("is-visible", foundN > 0);
+    if (secretsBadgeEl) secretsBadgeEl.textContent = foundN > 0 ? "✦" + foundN : "✦";
+    if (secretsTabEl) secretsTabEl.classList.toggle("has-new", foundN > 0 && foundN < SECRET_TOTAL);
 
     if (soundBtn) {
       soundBtn.textContent = soundOn ? "♪" : "✕";
@@ -2066,7 +2335,7 @@ var CONTENT = [
     if (hintEl) {
       if (testMode) hintEl.innerHTML = "тестовый режим: <b>все подарки открыты</b>";
       else if (UNLOCK_ALL) hintEl.innerHTML = "все подарки открыты — <b>выбирай любой</b>";
-      else if (opened.size === TOTAL) hintEl.innerHTML = "все 31 подарок открыт — <b>с Новым годом!</b>";
+      else if (seen === TOTAL) hintEl.innerHTML = "все 31 подарок открыт — <b>с Новым годом!</b>";
       else hintEl.innerHTML = "нажми на подарок — внутри сюрприз";
     }
 
@@ -2201,7 +2470,7 @@ var CONTENT = [
     if (item.type === "html" && day === 7) {
       initPuzzle();
     }
-    modalFoot.textContent = "подарок " + pad(day) + " / " + TOTAL;
+    modalFoot.textContent = day >= SECRET ? "подарок ✦ / секретный" : "подарок " + pad(day) + " / " + TOTAL;
 
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
@@ -2267,7 +2536,8 @@ var CONTENT = [
     }, wait);
   }
 
-  giftsLayer && giftsLayer.addEventListener("click", function (e) {
+  // один обработчик на оба слоя: поляну и панель секретов
+  function onGiftClick(e) {
     var el = e.target.closest(".gift");
     if (!el) return;
     var day = parseInt(el.dataset.day, 10);
@@ -2275,7 +2545,7 @@ var CONTENT = [
 
     if (opened.has(day)) { openModal(day); return; }
 
-    if (!canOpen(day)) {
+    if (day < SECRET && !canOpen(day)) {
       el.classList.remove("shake");
       void el.offsetWidth;
       el.classList.add("shake");
@@ -2284,7 +2554,9 @@ var CONTENT = [
       return;
     }
     openGift(el, day);
-  });
+  }
+  giftsLayer && giftsLayer.addEventListener("click", onGiftClick);
+  secretsGrid && secretsGrid.addEventListener("click", onGiftClick);
 
   /* ==========================================================
      КНОПКИ
@@ -2297,19 +2569,49 @@ var CONTENT = [
     toast(soundOn ? "Звук включён" : "Звук выключен");
   });
 
+  // Сброс закрывает обычные подарки и УБИРАЕТ секретные коробки с поляны.
+  // Чтобы они вернулись — даты надо ввести заново.
   resetBtn && resetBtn.addEventListener("click", function () {
-    if (opened.size === 0) { toast("Пока нечего сбрасывать"); return; }
+    if (opened.size === 0 && secretsCount() === 0) { toast("Пока нечего сбрасывать"); return; }
     var now = Date.now();
     if (now - resetArm > 3200) {
       resetArm = now;
-      toast("Нажми ещё раз, чтобы закрыть все подарки");
+      toast(secretsCount()
+        ? "Нажми ещё раз, чтобы закрыть подарки и убрать секретные"
+        : "Нажми ещё раз, чтобы закрыть все подарки");
       return;
     }
     resetArm = 0;
+    var hadSecret = secretsCount();
     opened.clear();
     writeStore(KEY_OPENED, "[]");
+    secretFound = [];
+    writeStore(KEY_SECRET, "[]");
+    document.body.classList.remove("has-secret");
     refresh();
-    toast("Все подарки снова закрыты");
+    toast(hadSecret ? "Все подарки закрыты, панель секретов очищена" : "Все подарки снова закрыты");
+  });
+
+  /* ==========================================================
+     ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ СЕКРЕТОВ
+     Закладка у правого края: нажми — панель выедет, внутри лежат
+     найденные секретки. Новый секрет открывает панель сам.
+     ========================================================== */
+  function setDrawer(open) {
+    if (!secretsDrawerEl) return;
+    secretsDrawerEl.classList.toggle("is-open", !!open);
+    if (secretsTabEl) secretsTabEl.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && secretsCloseEl) window.setTimeout(function () { secretsCloseEl.focus(); }, 200);
+  }
+  secretsTabEl && secretsTabEl.addEventListener("click", function () {
+    setDrawer(!secretsDrawerEl.classList.contains("is-open"));
+  });
+  secretsCloseEl && secretsCloseEl.addEventListener("click", function () {
+    setDrawer(false);
+    secretsTabEl && secretsTabEl.focus();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && secretsDrawerEl && secretsDrawerEl.classList.contains("is-open")) setDrawer(false);
   });
 
   /* ==========================================================
@@ -2349,8 +2651,9 @@ var CONTENT = [
     stage.style.setProperty("--u", u.toFixed(3));
   }
   fitStage();
-  window.addEventListener("resize", fitStage);
 
+  // Класс состояния задаём ДО первого показа, чтобы секрет не мигнул
+  document.body.classList.toggle("has-secret", secretsCount() > 0);
   refresh();
   tick();
   window.setInterval(tick, 15000);
@@ -2360,6 +2663,59 @@ var CONTENT = [
     testMode = /(^|[#&?])test\b/i.test(window.location.hash);
     refresh();
     tick();
+  });
+
+  /* ==========================================================
+     СЕКРЕТЫ: даты набираются на клавиатуре где угодно на странице.
+     Каждый верный код-дата показывает на поляне свою коробку.
+     Повторный ввод — подсказывает, где она лежит. Неверный — тишина.
+     ========================================================== */
+  var codeBuf = "";
+  var SECRET_LEN = 8;   // «ДД.ММ.ГГ» = 8 символов; собираем столько последних
+
+  function codeIndex(code) {
+    for (var i = 0; i < SECRET_CODES.length; i++) if (SECRET_CODES[i] === code) return i;
+    return -1;
+  }
+
+  function unlockSecret(idx) {
+    var day = secretDay(idx);
+    if (secretFound.indexOf(day) < 0) secretFound.push(day);
+    writeStore(KEY_SECRET, JSON.stringify(secretFound));
+    document.body.classList.add("has-secret");
+    refresh();
+    setDrawer(true);                       // панель выезжает сама
+    var el = giftEls[day - 1];
+    if (el) {
+      el.classList.add("is-revealing");
+      window.setTimeout(function () { el.classList.remove("is-revealing"); }, 1000);
+      window.setTimeout(function () { if (secretsDrawerEl && secretsDrawerEl.classList.contains("is-open")) sparkle(el, 18); }, 260);
+    }
+    chime();
+    var n = secretsCount();
+    toast(n >= SECRET_TOTAL
+      ? "✦ Все " + SECRET_TOTAL + " секрета найдены — смотри панель справа"
+      : "✦ Секрет найден — панель справа (" + n + " / ?)", 4200);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape") codeBuf = "";
+    if (e.key.length !== 1) return;                 // только одиночные символы
+    if (e.target && e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+
+    codeBuf = (codeBuf + e.key).slice(-SECRET_LEN);
+    var idx = codeIndex(codeBuf);
+    if (idx < 0) return;
+    codeBuf = "";
+
+    var day = secretDay(idx);
+    if (secretFound.indexOf(day) >= 0) {
+      setDrawer(true);
+      toast("Эту дату уже вводили — подарок " + day + " лежит в панели справа", 3800);
+      return;
+    }
+    unlockSecret(idx);
   });
 
   // Инициализация мини‑игры «Пятнашки»
