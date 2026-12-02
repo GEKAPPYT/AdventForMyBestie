@@ -526,7 +526,7 @@ h1 em{
   transform:translateY(-50%);
   z-index:60;
   display:flex;
-  align-items:stretch;
+  align-items:center;     /* панель — высотой по содержимому, а не на весь экран */
   /* скрыта целиком, пока не найден первый секрет */
   opacity:0;
   visibility:hidden;
@@ -542,9 +542,16 @@ h1 em{
 /* в закрытом виде ловит клики только сама закладка */
 .secrets-drawer > *,
 .secrets-drawer .secrets-panel *{ pointer-events:auto; }
+/* на телефоне панель не должна быть выше экрана */
+@media (max-height: 640px), (max-width: 860px){
+  .secrets-drawer{ max-height:calc(100svh - 24px); }
+  .secrets-panel{ max-height:calc(100svh - 24px); overflow-y:auto; }
+}
+.secrets-grid{ width:100%; }
 
 .secrets-tab{
   align-self:center;
+  flex:none;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -554,8 +561,7 @@ h1 em{
   border-right:0;
   border-radius:14px 0 0 14px;
   overflow:hidden;
-  background:rgba(8,16,30,.82);
-  backdrop-filter:blur(8px);
+  background:rgba(8,16,30,.86);
   color:var(--gold);
   font-size:11px;
   letter-spacing:.14em;
@@ -580,11 +586,10 @@ h1 em{
   border-left:1px solid var(--line);
   /* закруглённые углы со стороны, которая смотрит в экран */
   border-radius:16px 0 0 16px;
-  background:rgba(7,13,25,.94);
-  backdrop-filter:blur(10px);
+  background:rgba(7,13,25,.95);
   transition:width .42s cubic-bezier(.2,.8,.2,1), opacity .25s ease;
 }
-.secrets-drawer.is-open .secrets-panel{ width:clamp(110px, 9vw, 150px); opacity:1; visibility:visible; }
+.secrets-drawer.is-open .secrets-panel{ width:clamp(118px, 9.5vw, 156px); opacity:1; visibility:visible; }
 .secrets-panel > *{ opacity:0; transition:opacity .3s ease .15s; }
 .secrets-drawer.is-open .secrets-panel > *{ opacity:1; }
 
@@ -597,6 +602,94 @@ h1 em{
   color:var(--cream);
   white-space:nowrap;
 }
+/* поле для даты: на телефоне клавиатуры нет — вводится прямо в панели */
+/* на телефоне в колонке поле бывает совсем узким — ставим строкой во всю ширину */
+.secrets-code{
+  display:flex;
+  gap:6px;
+  padding:0 14px 10px;
+}
+.secrets-input{ flex:1 1 auto; }
+.secrets-send{ align-self:stretch; }
+@media (max-width: 860px){
+  .secrets-panel{ width:0; }
+  .secrets-drawer.is-open .secrets-panel{ width:150px; }
+}
+.secrets-input{
+  flex:1 1 auto;
+  min-width:0;
+  padding:8px 10px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:var(--cream);
+  font-family:var(--sans);
+  font-size:13px;
+  letter-spacing:.06em;
+  outline:none;
+  transition:border-color .2s, background .2s;
+}
+.secrets-input::placeholder{ color:rgba(200,215,235,.4); }
+.secrets-input:focus{ border-color:rgba(233,203,128,.55); background:rgba(233,203,128,.06); }
+.secrets-input.is-bad{ border-color:rgba(200,90,80,.8); animation:cardShake .4s; }
+.secrets-send{
+  flex:none;
+  width:34px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:rgba(233,203,128,.1);
+  color:var(--gold);
+  cursor:pointer;
+  transition:background .2s, color .2s;
+}
+.secrets-send:hover{ background:rgba(233,203,128,.2); color:#fff2cd; }
+
+/* звезда на ёлке — нажимаемая */
+.tree-star{ cursor:pointer; pointer-events:auto; outline:none; }
+.tree .tree-star polygon{ transform-box:fill-box; transform-origin:center; transition:transform .25s ease, filter .25s ease; }
+.tree-star:hover polygon,
+.tree-star:focus-visible polygon{ transform:scale(1.08); filter:drop-shadow(0 0 12px rgba(255,232,170,.95)); }
+
+/* окошко ввода по звезде: отдельное, по центру, шириной по содержимому */
+.secret-pad{
+  position:fixed;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:80;
+  display:none;
+  width:min(320px, calc(100vw - 32px));
+  padding:18px 18px 16px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:rgba(7,13,25,.97);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.85);
+}
+.secret-pad.is-on{ display:block; animation:padIn .28s ease-out; }
+@keyframes padIn{
+  from{ opacity:0; transform:translate(-50%,-46%) scale(.96); }
+  to{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+}
+.secret-pad .secrets-code{ padding:0; margin-top:10px; }
+.secret-pad .secrets-title{ padding:0 26px 8px 0; font-size:26px; white-space:normal; }
+.secret-pad-tip{
+  margin:0;
+  font-size:11.5px;
+  line-height:1.45;
+  color:rgba(200,215,235,.6);
+}
+.secret-pad-close{
+  position:absolute;
+  top:8px; right:8px;
+  width:26px; height:26px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:#cbd7e9;
+  cursor:pointer;
+}
+.secret-pad-close:hover{ color:#fff; background:rgba(233,203,128,.14); }
+
 /* вертикальная колонка: одна коробка под другой, во всю ширину панели */
 .secrets-grid{
   display:flex;
@@ -1294,8 +1387,43 @@ h1 em{
 }
 .m-a.is-shown{ opacity:1; transform:none; }
 
-.m-figure{ margin:0 0 6px; border-radius:14px; overflow:hidden; }
+.m-figure{ margin:16px 0 6px; border-radius:14px; overflow:hidden; }
 .m-figure img{ width:100%; max-height:46svh; object-fit:cover; border-radius:14px; }
+/* фото внутри текстовой карточки — целиком, по центру, без обрезки */
+.m-text + .m-figure img{ max-height:none; object-fit:contain; }
+/* компактный вариант: ровно 300×300 */
+.m-figure.img-300 img{ width:300px; height:300px; max-height:none; object-fit:cover; }
+.m-figure.img-300{ display:flex; justify-content:center; }
+
+/* фото-ссылка на телеграм: кликается, но выглядит как обычный снимок */
+a.m-photo{ display:block; position:relative; border-radius:14px; cursor:pointer; }
+a.m-photo img{ border-radius:14px; transition:filter .25s, transform .25s; }
+a.m-photo:hover img,
+a.m-photo:focus-visible img{ filter:brightness(1.06); }
+a.m-photo:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+a.m-photo::after{
+  content:"написать в тг";
+  position:absolute;
+  left:50%; bottom:10px;
+  transform:translate(-50%, 6px);
+  padding:5px 12px;
+  border-radius:999px;
+  background:rgba(8,16,30,.8);
+  border:1px solid rgba(233,203,128,.4);
+  color:var(--gold);
+  font-family:var(--sans);
+  font-size:11px;
+  letter-spacing:.08em;
+  white-space:nowrap;
+  opacity:0;
+  transition:opacity .25s, transform .25s;
+  pointer-events:none;
+}
+a.m-photo:hover::after,
+a.m-photo:focus-visible::after{ opacity:1; transform:translate(-50%, 0); }
+@media (hover: none){
+  a.m-photo::after{ opacity:.85; transform:translate(-50%, 0); }
+}
 
 .ph{
   display:none;
@@ -1670,10 +1798,25 @@ h1 em{
   </button>
   <div class="secrets-panel" id="secretsPanel">
     <p class="secrets-title">Секреты</p>
+    <form class="secrets-code" id="secretCodeForm" autocomplete="off">
+      <input class="secrets-input" id="secretCodeInput" type="text" inputmode="numeric"
+             pattern="[0-9.]*" maxlength="8" placeholder="дд.мм.гг" aria-label="Секретный код-дата">
+      <button class="secrets-send" type="submit" aria-label="Проверить код">→</button>
+    </form>
     <div class="secrets-grid" id="secretsGrid"></div>
     <button class="secrets-close" id="secretsClose" type="button" aria-label="Закрыть панель">✕</button>
   </div>
 </aside>
+
+  <div class="secret-pad" id="secretPad" role="dialog" aria-label="Секретный код">
+    <button class="secret-pad-close" id="secretPadClose" type="button" aria-label="Закрыть">✕</button>
+    <p class="secrets-title">Дата</p>
+    <form class="secrets-code" id="secretCodeForm2" autocomplete="off">
+      <input class="secrets-input" id="secretPadInput" type="text" inputmode="numeric"
+             pattern="[0-9.]*" maxlength="8" placeholder="дд.мм.гг" aria-label="Секретный код-дата">
+      <button class="secrets-send" type="submit" aria-label="Проверить код">→</button>
+    </form>
+  </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
@@ -1716,7 +1859,9 @@ h1 em{
   /* ==========================================================
      КОНТЕНТ. РЕДАКТИРУЙ ЗДЕСЬ.
      type: "text"   -> { title, text }
-     type: "card"   -> { title, text, greeting?, embed?, sign? }
+     type: "card"   -> { title, text, greeting?, img?, imgSize?, embed?, sign? }
+                      imgSize: "300" -> фото ровно 300×300
+                      tg: "@ник" или "+7900…" -> клик по фото открывает личку в тг с сообщением
      type: "riddle" -> { title, q, a }
      type: "image"  -> { title, img, caption }
      type: "chat"   -> { title, chat: [[тип, текст], ...] }
@@ -1839,7 +1984,8 @@ var CONTENT = [
   // День 2 – красивое фото
   { type: "image", title: "Найдено: очень красивая девочка", img: "photos/Милашка.jpg", caption: "Хорошие новости. Была обнаружена очень красивая девочка. Отличительные приметы — очень пухленькие щёчки, каре-зелёные глаза и миленькое личико. Дайте контакт, пожалуйста! (Не мне, другу надо)" },
   // День 3 – четверг
-  { type: "card", title: "День 3", text: "Четверг. Максимально отвратительный день, но кое-кто может его улучшить. Правда, даже не догадываюсь кто, так что придётся гнить дальше." },
+  // tg: "@ник" или номер — по клику на фото откроется личка с готовым сообщением
+  { type: "card", title: "День 3", text: "Четверг. Максимально отвратительный день, но кое-кто может его улучшить. Правда, даже не догадываюсь кто, так что придётся гнить дальше. Но это только мне. А ты, куколка, получаешь небольшую вкусняшку. (Это если что для летучей мышки, он тоже парный. Нажми на картинку).", img: "photos/day3.png", imgSize: "300", tg: "@Pekaryanchik" },
   // День 4 – пятница
   { type: "card", title: "День 4", text: "Пятница, выходной, завидую.\n\nФакт дня: ты до сих пор не знаешь, что тебя ждёт 14-го числа. И это меня безумно радует)" },
   // День 5 – суббота с музыкой
@@ -1849,11 +1995,11 @@ var CONTENT = [
   // День 7 – интерактивные пятнашки
   { type: "html", title: "Пятнашки 4×4", html: '<div class="puzzle-wrap"><div class="puzzle-board"><div id="puzzle" class="puzzle-grid"></div><div id="puzzlePreview" class="puzzle-preview"></div></div><div class="puzzle-actions"><button id="shuffleBtn" class="puzzle-btn" type="button">Перемешать</button><button id="hintBtn" class="puzzle-btn" type="button">Подсказка</button></div><p id="puzzleStatus" class="puzzle-status"></p></div>' },
   // Дни 8‑31 – заполнительные тексты
-  { type: "text", title: "День 8", text: "Содержимое дня 8." },
-  { type: "text", title: "День 9", text: "Содержимое дня 9." },
-  { type: "text", title: "День 10", text: "Содержимое дня 10." },
-  { type: "text", title: "День 11", text: "Содержимое дня 11." },
-  { type: "text", title: "День 12", text: "Содержимое дня 12." },
+  { type: "card", title: "Первая неделя", text: "А вот и первая неделя подошла к концу. Поздравляю! И надеюсь, что не сильно обидел тебя первой неделей. Обещаю — дальше будет интереснее…" },
+  { type: "card", title: "…и вот доказательство", text: "…и чтобы подкрепить свои слова, вот тебе немножко гадости. Я сам сказал тебе не тратить на это валюту — так что вот. Лудь)" },
+  { type: "card", title: "Маленький факт", text: "Маленький факт об этом календаре: здесь есть не только 31 коробка. Где-то спрятаны коробки, которых здесь нет. Удачи найти их — награда не обидит!" },
+  { type: "card", title: "11 декабря. Пятница)", text: "11 декабря. Пятница). Скорее всего, ты читаешь это в четверг ночью, но всё же — очень жаль, что каникулы закончились. Я правда надеюсь, что ты отдохнула и набралась сил. Впереди куча учёбы, и тебе надо стараться и дальше.\n\nЭтим подарочком я хочу сказать то, чего ты, наверное, очень ждала от меня. Я хочу извиниться. Извини, что заставлял тебя волноваться из-за того, что я уйду. Извини за то, что делал тебе больно весь ноябрь. Буквально только что мы затрейдили Unicorn Horn на Tuxedo cat и Дракончика, которого я отдал тебе, и это правда очень ахуенное чувство.\n\nБлять, я пиздец как хочу к тебе — просто побыть рядом, обнять тебя, поцеловать. Да просто за ручку подержаться было бы ебать какое счастье для меня. Потому что я делал бы это с тобой. Я тебя больше не оттолкну. Я хочу тебя. Любить тебя. Быть с тобой. Ты просто моё всё.\n\nЗа эти 3 месяца мы прошли многое. Допускали много ошибок, но мы всё ещё вместе. Хоть мы и в статусе друзей, что, по правде говоря, бьёт по моей менталке, но мне всё равно. Я хочу продолжать радовать тебя, а не бить по тебе." },
+  { type: "card", title: "Ещё розочка", text: "Ну, так как розочки я подарил уже, это не значит, что больше их тебе не подарю). Вот ещё одна. Люблю тебя 💗" },
   { type: "text", title: "День 13", text: "Содержимое дня 13." },
   // День 14 – подсказка про секреты
   { type: "card", title: "День 14. Подсказка", text: "В этом календаре есть не только 31 коробка.\n\nГде-то спрятаны дни, которых здесь нет. Если набрать на клавиатуре особенную дату — день.месяц.год, — на поляне появится лишняя коробка.\n\nДаты выбирала не случайно. Такие, которые что-то значат для нас двоих. Вспомни.\n\nИ да, сброс их убирает — придётся набирать заново.)", sign: "— твой календарь" },
@@ -1875,10 +2021,9 @@ var CONTENT = [
   { type: "text", title: "День 30", text: "Содержимое дня 30." },
   { type: "text", title: "День 31", text: "Содержимое дня 31." },
   // День 32 – секретный, открывается кодом (см. СЕКРЕТНЫЙ КОД ниже)
-    { type: "card", title: "А ты нашла секрет", text: "Хаха, ты наткнулась на секретку. На первую, 32 подарок в списке). И когда я тебе писал 29 ночью, что это не то, чего ты ждёшь — я намекал именно на секретки. Потому что тут я хочу вывалить на тебя то, о чём я не могу заговорить с тобой лично. Потому что лично у меня не получается с тобой нормально разговаривать. Это всё всегда перерастает в спор, да и я не вывожу морально такое разбирательство. Мне проще вот так текстом разложить свою позицию.\n\nПожалуй, начну. Наши отношения приносят мне боль и стресс. И я не хочу выставлять это так, мол, я такой бедный несчастный. Нет, но пока что всё хуже, чем кажется со стороны. И я не говорю, что не люблю тебя. Я тебя люблю, пиздец как сильно, но и одновременно к этому наши отношения доставляют мне боль. Так ещё и тебе. Ты загоняешься и боишься, что я уйду. Да сука я не могу уйти от тебя.\n\nСначала мы «договорились» продолжить с ограничениями в мою сторону — я согласился. Согласился просто ради того, чтобы не делать тебе больно. Спустя день или два, я уже не помню наверняка, — мне в голову опять прилетела пуля. И я начал защищаться тем, что начал от тебя отдаляться. Ничего хорошего из этого не вышло. И мои качели как развивались, так и развиваются в момент написания этого текста. Сейчас если что 30.11, 2:43 ночи. Ты уже должна спать.\n\nНо к чему же я веду. Весь день я сходил с ума. Вчера всё было ахуенно. Но вот сегодня просто пиздец. Я ненавидел всех и всё. А тем более тебя. Ты вряд ли слышала когда-нибудь, чтобы я говорил, что мои проблемы из-за тебя, а если ты и сама об этом говорила — я отвечал, что это не так. Я врал. Я опять-таки не хотел перекладывать это на тебя. Я скрываю от тебя намного больше, чем ты думаешь. И из-за того, что ты не видишь меня лично, ты никогда не поймёшь, что со мной не так. Никогда. И я об этом не скажу. Как минимум потому, что сам не хочу об этом распространяться. Я не люблю говорить о том, что у меня с головой не так. Выговориться всегда хорошо. И ты знаешь об этом. И я это делаю — но не тебе. И не Маше, не Глебу или кому-то ещё. Я прорабатываю свои проблемы сам с собой. В этом наверное и заключается частичка моей ебанутости. Я не иду за помощью. Я сам.\n\nНемного отвлёкся. Меня много что не устраивает в наших «отношениях» — в кавычках, потому что это стыдно называть отношениями. Это пиздец а не отношения. И это, кстати, тоже очень сильно даёт по моей тупой голове. И ещё куча факторов: контраст, расстояние, время, которое мы проводим вместе, да и нынешнее моё моральное состояние очень даёт по отношениям. Я иногда просто не могу как-то с тобой контактировать. Мне этого хочется, но я не могу. А иногда мне просто не хочется с тобой контактировать. Как сегодня. Я ушёл с головой в календарь, просто чтобы с тобой не разговаривать. Потому что если бы я сделал шаг в эту сторону — это закончилось бы конфликтом. Не люблю я такое.\n\nА ещё, ты наверное заметила мою небольшую особенность: я почти никогда не говорю прямо. Не потому, что не хочу (ладно, иногда я специально не говорю прямо), а потому что сука я не знаю, насколько глубоко всё уходит. Я тебе несколько раз говорил — давай разойдёмся, или хотя бы возьмём паузу. Я не говорил почему. Не говорил зачем. Так вот. Это сообщение — ответ на вопрос «почему». Зачем? Чтобы мы оба отдохнули друг от друга и, если и захотели вернуться к прежним отношениям, то вернулись со свежей головой. Это я так думал изначально. В октябре, когда я только начал сходить с ума. Сейчас же я понимаю: если я уйду — я не вернусь. Как и ты. И сейчас мы тянем резину, которая рано или поздно порвётся.\n\nНормального разговора у нас так и не произошло. Мы так и не решили, для чего это всё было, и это всё продолжается. И вариант типа «нам надо поговорить» уже нихуя не прокатит. Нам давно надо было поговорить. И когда речь заходила об этом — разговор уходил куда? Правильно — в ссору. Это не имеет смысла. Мы не сдвинемся. Мы и сейчас не двигаемся. Мы зашли в тупик. И то, что ты говорила про «тяжёлое время», мол в отношениях такое норма и такое бывает, — конечно бывает. Но не так, как у нас. Сука, я не хочу продолжать это в таком виде, как сейчас." },
-  // Дни 33 и 34 – второй и третий секреты
-  { type: "chat", title: "С чего всё начиналось", chat: CHAT_33 },
-    { type: "card", title: "Заключение", text: "Мне очень нравится это всё писать. Вообще люблю писать. Длинные тексты. Но не суть. Я хотел бы подвести какое-никакое заключение этой всей истории.\n\nЕва. В том, как всё складывается сейчас, виноваты мы оба. И что-то делать сейчас — по-моему, поздно. И расходиться с тобой на такой ноте — не менее обидно, чем рассказывать тебе это всё. Потому что календарь должен был быть подарком. Но ты меня знаешь — я не могу по-другому).\n\nЯ, наверное, самое главное-то тебе не рассказал. Меня очень убивает расстояние. Я много говорил, что попробую с этим жить, — я не могу с этим жить. Это убивает. Сильно. Как наши взаимоотношения на данный момент. Я уверен на все 100, что если бы не расстояние, то не было бы таких проблем, как сейчас.\n\nТак же очень хочу потягать тебя за уши. За твои слова. Сначала ты говоришь, что воздух я, а потом сама переобуваешься. И не раз. Начнём с того, что очень сильно меня бьёт, сука, до сих пор.\n\n«Я не хочу давать тебе поводов» — умничка, не даёшь) Почти каждый день шляешься где попало, с кем попало и куришь траву. «Не даёшь поводов». Услышал. И СУКА ПОПРОБУЙ МНЕ ПРЕДЪЯВИТЬ, ЧТО Я ТЕБЕ ЭТОГО НЕ ГОВОРИЛ. Я ГОВОРИЛ, И БЛЯТЬ НЕ РАЗ.\n\nАктивность в тг — тоже прикольно, да. Сегодня блять пример на глаза. 2:02 ушла «спать», 2:05 снова зашла, и горела до 3:12. Я НЕ ВЕРЮ, что ты «уснула» и забыла закрыть ТГ, или у тебя ноут был открыт. НЕ ВЕРЮ, и имею полное на это право.\n\nПо поводу 2 секретки. А поточнее — Артёма. После того как он исчез — легче не стало) Особенно заболело после того, как мы второй раз разошлись)). Я тоже тебя люблю, солнышко. Не волнуйся. НО Я УСТАЛ, И Я НЕ ХОЧУ больше этой хуйни. Этих «отношений». Мне этого не надо. Я не хочу кому-то что-то доказывать. И объяснять. Я устал. И я не хочу ничего, что похоже на отношения, которые на данный момент у нас с тобой. Я не говорю, что хочу чего-то нового. Я просто хочу, чтобы это закончилось, либо всё стало нормально. А нормально станет только когда пропадёт расстояние. И это будет не скоро.\n\nИ вот, чего же я хочу от тебя добиться всем этим? Хочу, чтобы ты тоже понимала, откуда растут ноги. И сказать тебе одно. Первую неделю в следующем году ты меня не услышишь и не увидишь. Я хочу отдохнуть. Отдохнуть от этого всего. Не могу я жить всё время в стрессе и напряжении. Если есть вопросы — Welcome to my telegram." }
+  { type: "card", title: "Секрет 1", text: "Тут будет твой текст для первого секрета." },
+  { type: "card", title: "Секрет 2", text: "Тут будет твой текст для второго секрета." },
+  { type: "card", title: "Секрет 3", text: "Тут будет твой текст для третьего секрета." }
 ];
 
 
@@ -1968,6 +2113,11 @@ var CONTENT = [
   var secretsTabEl = $("#secretsTab");
   var secretsBadgeEl = $("#secretsBadge");
   var secretsCloseEl = $("#secretsClose");
+  var secretPadFormEl = $("#secretCodeForm2");
+  var secretPadInputEl = $("#secretPadInput");
+  var secretPadEl = $("#secretPad");
+  var secretPadCloseEl = $("#secretPadClose");
+  var secretsPanelEl = $("#secretsPanel");
   var hintEl = $("#hint");
   var toastEl = $("#toast");
   var modal = $("#modal");
@@ -2264,8 +2414,12 @@ var CONTENT = [
       pts.push((cx + Math.cos(ang) * rr).toFixed(1) + "," + (108 + Math.sin(ang) * rr).toFixed(1));
     }
     out.push('<circle cx="320" cy="108" r="64" fill="#ffe6a8" opacity=".2" filter="url(#soft)"/>');
-    out.push('<polygon points="' + pts.join(" ") + '" fill="url(#starG)"/>');
-    out.push('<circle cx="312" cy="100" r="4" fill="#fffdf2" opacity=".9"/>');
+    // звезда — кнопка: по нажатию выезжает панель секретов и всплывает клавиатура
+    out.push('<g class="tree-star" id="treeStarBtn" role="button" tabindex="0" aria-label="Звезда на ёлке">'
+      + '<circle cx="320" cy="108" r="58" fill="transparent"/>'
+      + '<polygon points="' + pts.join(" ") + '" fill="url(#starG)"/>'
+      + '<circle cx="312" cy="100" r="4" fill="#fffdf2" opacity=".9"/>'
+      + '</g>');
 
     out.push("</svg>");
     host.innerHTML = out.join("");
@@ -2603,6 +2757,17 @@ var CONTENT = [
   /* ==========================================================
      МОДАЛКА
      ========================================================== */
+  // Ссылка на личку в телеграме с готовым сообщением:
+  // @ник → https://t.me/ник?text=…, номер → https://t.me/+7…
+  function tgLink(target) {
+    var t = String(target).trim();
+    var msg = "Хачу падарак дэнь ТРЫ. ГДЕ МОЙ БЭХПЭХ";
+    if (/^\+/.test(t) || /^[\d\s()-]{6,}$/.test(t)) {
+      return "https://t.me/+" + t.replace(/[^\d]/g, "") + "?text=" + encodeURIComponent(msg);
+    }
+    return "https://t.me/" + t.replace(/^@/, "") + "?text=" + encodeURIComponent(msg);
+  }
+
   function bodyHTML(day, item) {
     // Переписка/дневник: метки дат, реплики и заметки автора
     if (item.type === "chat") {
@@ -2640,6 +2805,13 @@ var CONTENT = [
       return item.text.split("\n").filter(Boolean).map(function (line) {
         return '<p class="m-text' + (item.greeting ? " m-greeting" : "") + '">' + line + "</p>";
       }).join("")
+        + (item.img ? '<figure class="m-figure' + (item.imgSize ? " img-" + item.imgSize : "") + '">'
+            + (item.tg ? '<a class="m-photo" href="' + tgLink(item.tg) + '" target="_blank" rel="noopener"'
+              + ' data-tg="' + item.tg + '" aria-label="Написать в Telegram">' : "")
+            + '<img src="' + item.img + '" alt="" loading="lazy"'
+            + ' onerror="this.closest(\'.m-figure\').classList.add(\'is-missing\');this.remove()">'
+            + (item.tg ? "</a>" : "")
+            + "</figure>" : "")
         + (item.embed || "")
         + (item.sign ? '<p class="m-sign">' + item.sign + "</p>" : "");
     }
@@ -2857,15 +3029,26 @@ var CONTENT = [
   });
 
   /* ==========================================================
-     СЕКРЕТЫ: даты набираются на клавиатуре где угодно на странице.
-     Каждый верный код-дата показывает на поляне свою коробку.
-     Повторный ввод — подсказывает, где она лежит. Неверный — тишина.
+     СЕКРЕТЫ — даты. Два способа:
+     1) на компьютере — просто набирать «дд.мм.гг» на клавиатуре;
+     2) на телефоне или где угодно — ввести в поле в панели «Секреты».
+     Каждый верный код показывает свою коробку в панели.
      ========================================================== */
   var codeBuf = "";
   var SECRET_LEN = 8;   // «ДД.ММ.ГГ» = 8 символов; собираем столько последних
 
+  function normalizeCode(s) {
+    return String(s || "").trim().replace(/[^0-9.]/g, "").slice(0, SECRET_LEN);
+  }
+  // принимаем «22.09.26», «220926» и «2.09.26»
+  function codeKey(s) {
+    var digits = String(s || "").replace(/[^0-9]/g, "");
+    if (digits.length !== 6) return "";
+    return digits.slice(0, 2) + "." + digits.slice(2, 4) + "." + digits.slice(4, 6);
+  }
   function codeIndex(code) {
-    for (var i = 0; i < SECRET_CODES.length; i++) if (SECRET_CODES[i] === code) return i;
+    var key = codeKey(code);
+    for (var i = 0; i < SECRET_CODES.length; i++) if (codeKey(SECRET_CODES[i]) === key && key) return i;
     return -1;
   }
 
@@ -2889,6 +3072,21 @@ var CONTENT = [
       : "✦ Секрет найден — панель справа (" + n + " / ?)", 4200);
   }
 
+  // Общий «приём» кода: и с клавиатуры, и из поля в панели
+  function tryCode(raw) {
+    var idx = codeIndex(raw);
+    if (idx < 0) return false;
+    var day = secretDay(idx);
+    if (secretFound.indexOf(day) >= 0) {
+      setDrawer(true);
+      toast("Эту дату уже вводили — подарок " + day + " лежит в панели справа", 3800);
+      return true;
+    }
+    unlockSecret(idx);
+    return true;
+  }
+
+  // 1) клавиатура: набираем где угодно на странице
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Escape") codeBuf = "";
@@ -2896,17 +3094,63 @@ var CONTENT = [
     if (e.target && e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
 
     codeBuf = (codeBuf + e.key).slice(-SECRET_LEN);
-    var idx = codeIndex(codeBuf);
-    if (idx < 0) return;
-    codeBuf = "";
+    if (tryCode(codeBuf)) codeBuf = "";
+  });
 
-    var day = secretDay(idx);
-    if (secretFound.indexOf(day) >= 0) {
-      setDrawer(true);
-      toast("Эту дату уже вводили — подарок " + day + " лежит в панели справа", 3800);
-      return;
+  // Звезда на ёлке: маленькое окошко ввода по центру и клавиатура.
+  // Панель «Секреты» сама появится, когда найдётся первый код.
+  function focusPadInput() {
+    if (!secretPadInputEl) return;
+    secretPadInputEl.focus({ preventScroll: true });
+    try { secretPadInputEl.select(); } catch (e) {}
+  }
+  function openSecretPad() {
+    if (!secretPadEl) return;
+    var wasOpen = secretPadEl.classList.contains("is-on");
+    secretPadEl.classList.add("is-on");
+    if (secretPadInputEl) secretPadInputEl.value = "";   // каждый раз чистое поле
+    focusPadInput();
+    if (!wasOpen) window.setTimeout(focusPadInput, 120);  // телефон иногда «съедает» первый фокус
+  }
+  function closeSecretPad() {
+    if (!secretPadEl || !secretPadEl.classList.contains("is-on")) return;
+    secretPadEl.classList.remove("is-on");
+    secretPadInputEl && secretPadInputEl.blur();
+  }
+
+  if (secretPadFormEl) {
+    secretPadFormEl.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!secretPadInputEl) return;
+      var ok = tryCode(secretPadInputEl.value);
+      secretPadInputEl.classList.remove("is-bad");
+      if (!ok) {
+        void secretPadInputEl.offsetWidth;
+        secretPadInputEl.classList.add("is-bad");
+        toast("Такой даты нет. Вспомни, которая значима.", 3000);
+        return;
+      }
+      secretPadInputEl.value = "";
+      closeSecretPad();
+    });
+  }
+  secretPadInputEl && secretPadInputEl.addEventListener("input", function () {
+    var clean = normalizeCode(secretPadInputEl.value);
+    if (clean !== secretPadInputEl.value) secretPadInputEl.value = clean;
+  });
+  secretPadCloseEl && secretPadCloseEl.addEventListener("click", closeSecretPad);
+
+  document.addEventListener("click", function (e) {
+    var star = e.target && e.target.closest && e.target.closest("#treeStarBtn");
+    if (star) { openSecretPad(); return; }
+    if (secretPadEl && secretPadEl.classList.contains("is-on") && !secretPadEl.contains(e.target)) closeSecretPad();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeSecretPad();
+    if ((e.key === "Enter" || e.key === " ") && e.target && e.target.id === "treeStarBtn") {
+      e.preventDefault();
+      openSecretPad();
     }
-    unlockSecret(idx);
   });
 
   // Инициализация мини‑игры «Пятнашки»
